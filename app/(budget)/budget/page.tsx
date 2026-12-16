@@ -3,7 +3,10 @@ import { createClient } from '@/utils/supabase/server'
 import { signOut } from '../../(login)/login/actions' //'../login/actions'
 import DashboardCharts from "@/components/budget/DashboardCharts";
 import SideBarTest from '@/components/budget/sidebar';
-import Transaction from '@/interfaces/ITransaction';
+import { Transaction, mapTransaction } from '@/interfaces/ITransaction';
+import { Budget, mapBudget } from '@/interfaces/IBudget';
+import { BudgetCategoryAmount, mapBudgetCategoryAmount } from '@/interfaces/IBudgetCategoryAmount';
+import { BudgetRecurringIncome, mapBudgetRecurringIncome } from '@/interfaces/IBudgetRecurringIncome';
 
 
 export default async function BudgetPage() {
@@ -12,39 +15,31 @@ export default async function BudgetPage() {
   const { data: { user } } = await supabase.auth.getUser()
 
   // 3. Call your Postgres RPC function directly from the server!
-  let budgetPage = null
-  let budgetCategoryAmounts = null;
-  let budgetRecurringIncome = null;
-  let transactions: Transaction[];
-
-//   interface Transactions {
-//   id: bigint, 
-//   transactionDescription: string, 
-//   categoryName: string, 
-//   amount: number, 
-//   transactionDate: Date
-// }
+  let budget: Budget | null = null;
+  let budgetCategoryAmounts: BudgetCategoryAmount[] = [];
+  let budgetRecurringIncome: BudgetRecurringIncome[] = [];
+  let transactions: Transaction[] = [];
 
   if (user) {
     const { data: budgetData } = await supabase.rpc("getbudgetpage_budget", {
       p_budgetid: 1
     })
-    budgetPage = budgetData?.[0];
+    budget = budgetData?.[0] ? mapBudget(budgetData[0]) : null;
 
     const { data: budgetCategoryAmountsData } = await supabase.rpc("getbudgetpage_budgetcatamounts", {
       p_budgetid: 1
     })
-    budgetCategoryAmounts = budgetCategoryAmountsData
+    budgetCategoryAmounts = (budgetCategoryAmountsData ?? []).map(mapBudgetCategoryAmount); //budgetCategoryAmountsData
 
     const { data: budgetRecurringIncomeData } = await supabase.rpc("getbudgetpage_recurringincome", {
       p_budgetid: 1
     })
-    budgetRecurringIncome = budgetRecurringIncomeData
+    budgetRecurringIncome = (budgetRecurringIncomeData ?? []).map(mapBudgetRecurringIncome); //budgetRecurringIncomeData
 
     const { data: transactionsData } = await supabase.rpc("getbudgetpage_transactions", {
       p_budgetid: 1
     })
-    transactions = transactionsData
+    transactions = (transactionsData ?? []).map(mapTransaction);
   }
 //console.log(transactions)
 
@@ -67,7 +62,7 @@ export default async function BudgetPage() {
               <span className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.4em]">Integrated Layout</span>
               <h1 className="text-5xl font-black text-slate-900 tracking-tighter">Current Budget</h1>
               <h1>Welcome {firstName} to your Budget</h1>
-              {budgetPage && <p>{budgetPage.budgetname}</p>}
+              {budget && <p>{budget.budgetName}</p>}
       {/* <p>Logged in as: <strong>{user.email}</strong></p> */}
 
       {/* 1. Only show the logout button if a user session actually exists */}
@@ -104,7 +99,11 @@ export default async function BudgetPage() {
 
         {/* --- INJECT THE RECHARTS LAYOUT INTERACTIVITY HERE --- */}
         {/* <SideBarTest /> */}
-      <DashboardCharts budgetPage={budgetPage} budgetCategoryAmounts={budgetCategoryAmounts} budgetRecurringIncome={budgetRecurringIncome} transactions={transactions} />
+        {budget ? (
+          <DashboardCharts budget={budget} budgetCategoryAmounts={budgetCategoryAmounts} budgetRecurringIncome={budgetRecurringIncome} transactions={transactions} />
+        ) : (
+          <p>Loading budget...</p>
+        )}
 
      </div>
   </main>

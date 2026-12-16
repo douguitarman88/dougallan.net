@@ -14,50 +14,25 @@ import {
   Pie,
   Cell
 } from "recharts";
+import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 
 import { Transaction } from '@/interfaces/ITransaction';
-import { BudgetPage } from '@/interfaces/IBudgetPage';
-import { BudgetCategoryAmounts } from '@/interfaces/IBudgetCategoryAmounts';
+import { Budget } from '@/interfaces/IBudget';
+import { BudgetCategoryAmount } from '@/interfaces/IBudgetCategoryAmount';
 import { BudgetRecurringIncome } from '@/interfaces/IBudgetRecurringIncome';
 import { RecurringExpense } from '@/interfaces/IRecurringExpense';
 import { RecurringIncome } from '@/interfaces/IRecurringIncome';
 
 import BudgetCategoryGrid from "./BudgetCategoryGrid";
 
-
-// import { PieChart2 } from '@mui/x-charts/PieChart';
-// import { useDrawingArea } from '@mui/x-charts/hooks';
-// import { styled } from '@mui/material/styles';
-// const size = {
-//   width: 200,
-//   height: 200,
-// };
-
-// const StyledText = styled('text')(({ theme }) => ({
-//   fill: theme.palette.text.primary,
-//   textAnchor: 'middle',
-//   dominantBaseline: 'central',
-//   fontSize: 20,
-// }));
-
-// function PieCenterLabel({ children }: { children: React.ReactNode }) {
-//   const { width, height, left, top } = useDrawingArea();
-//   return (
-//     <StyledText x={left + width / 2} y={top + height / 2}>
-//       {children}
-//     </StyledText>
-//   );
-// }
+import { currencyFormatter, dateFormatter } from '@/utils/formatters/formatter';
 
 interface DashboardChartsProps {
-  budgetPage: BudgetPage;
-  budgetCategoryAmounts: BudgetCategoryAmounts[];
+  budget: Budget;
+  budgetCategoryAmounts: BudgetCategoryAmount[];
   budgetRecurringIncome: BudgetRecurringIncome[];
   transactions: Transaction[];
 }
-// ==========================================
-// 📊 TIME-SERIES EXPERIMENTAL DATASETS
-// ==========================================
 
 const datasets = {
   "7days": {
@@ -125,22 +100,8 @@ const datasets = {
 const COLORS = ["#3c50e0", "#80caee", "#f2994a", "#1c2434"];
 type FilterType = "7days" | "month" | "year";
 
-// NEW
-import { DataGrid, type GridColDef } from '@mui/x-data-grid';
-
-// const rows = [
-//   { id: 1, name: 'Ada Lovelace', email: 'ada@example.com' },
-//   { id: 2, name: 'Grace Hopper', email: 'grace@example.com' },
-// ];
-
-// const columns: GridColDef[] = [
-//   { field: 'name', headerName: 'Name', width: 180 },
-//   { field: 'email', headerName: 'Email', width: 240 },
-// ];
-// END NEW
-
 export default function DashboardCharts({ 
-  budgetPage, 
+  budget, 
   budgetCategoryAmounts, 
   budgetRecurringIncome,
   transactions
@@ -148,42 +109,19 @@ export default function DashboardCharts({
   const [hasMounted, setHasMounted] = useState(false);
   // Track selected dropdown period state
   const [timeFilter, setTimeFilter] = useState<FilterType>("month");
-// console.log('Dash Charts comp', budgetPage)
-// console.log('Start Bal', budgetPage?.startbalance)
-// console.log('Budget Cat Amounts', budgetCategoryAmounts)
 
-//console.table(transactions)
-// NEW KEEPER
-// interface Transaction {
-//   id: bigint;
-//   transactionDate: Date;
-//   transactionAmount: number;
-//   transactionDescription: string;
-//   category: string;
-//   isRecurring: boolean;
-// }
-
-const rows: Transaction[] = [];
 const rowsRecurringExp: RecurringExpense[] = [];
 const rowsDailyExp: RecurringExpense[] = [];
 const rowsRecurringInc: RecurringIncome[] = [];
 const rowsOtherInc: RecurringIncome[] = [];
 
-for (const transaction of transactions) {
-  rows.push({
-    id: transaction.transactionid,
-    transactionid: transaction.transactionid,
-    transactionDate: transaction.transactiondate,
-    amount: transaction.amount,
-    transactionDescription: transaction.transactiondescription,
-    categoryName: transaction.categoryname
-  });
-}
-
 const columns: GridColDef[] = [
-  //{ field: 'id', headerName: 'id', width: 180 },
-  { field: 'transactionDate', headerName: 'Date', width: 240 },
-  { field: 'amount', headerName: 'Amount', width: 240 },
+  //{ field: 'transactionId', headerName: 'id', visible: false },
+  { field: 'transactionDate', headerName: 'Transaction Date', width: 240, valueGetter: (value) => (value ? new Date(value) : null),
+    valueFormatter: (value: Date | null) =>
+      value == null ? '' : dateFormatter.format(value) },
+  { field: 'amount', headerName: 'Amount', width: 240, valueFormatter: (value: number | null) =>
+      value == null ? '' : currencyFormatter.format(value) },
   { field: 'transactionDescription', headerName: 'Description', width: 240 },
   { field: 'categoryName', headerName: 'Category', width: 240 }
 ];
@@ -191,33 +129,33 @@ const columns: GridColDef[] = [
 // Recurring Expenses
 for (const bca of budgetCategoryAmounts) {
 
-  if (bca.isrecurring === true) {
+  if (bca.isRecurring === true) {
     rowsRecurringExp.push({
-      id: bca.categoryid,
-      categoryname: bca.categoryname,
-      plannedamount: bca.plannedamount,
-      actualamount: bca.actualamount
+      id: bca.categoryId,
+      categoryName: bca.categoryName,
+      plannedAmount: bca.plannedAmount,
+      actualAmount: bca.actualAmount
     });
   }
 }
 
 const columnsRecurringExp: GridColDef[] = [
   //{ field: 'id', headerName: 'id', width: 180 },
-  { field: 'categoryname', headerName: 'Category', width: 240 },
-  { field: 'plannedamount', headerName: 'Amount', width: 240 },
-  { field: 'actualamount', headerName: 'Amount', width: 240 }
+  { field: 'categoryName', headerName: 'Category', width: 240 },
+  { field: 'plannedAmount', headerName: 'Amount', width: 240 },
+  { field: 'actualAmount', headerName: 'Amount', width: 240 }
 ];
 // END: Recurring Expenses
 
 // Daily Expenses
 for (const bca of budgetCategoryAmounts) {
 
-  if (bca.isrecurring === false) {
+  if (bca.isRecurring === false) {
     rowsDailyExp.push({
-      id: bca.categoryid,
-      categoryname: bca.categoryname,
-      plannedamount: bca.plannedamount,
-      actualamount: bca.actualamount
+      id: bca.categoryId,
+      categoryName: bca.categoryName,
+      plannedAmount: bca.plannedAmount,
+      actualAmount: bca.actualAmount
     });
   }
 }
@@ -233,12 +171,12 @@ const columnsDailyExp: GridColDef[] = [
 // Recurring Income
 for (const bca of budgetRecurringIncome) {
 
-  if (bca.isrecurring === true) {
+  if (bca.isRecurring === true) {
     rowsRecurringInc.push({
-      id: bca.categoryid,
-      categoryname: bca.categoryname,
-      plannedamount: bca.plannedamount,
-      actualamount: bca.actualamount
+      id: bca.categoryId,
+      categoryName: bca.categoryName,
+      plannedAmount: bca.plannedAmount,
+      actualAmount: bca.actualAmount
     });
   }
 }
@@ -254,12 +192,12 @@ const columnsRecurringInc: GridColDef[] = [
 // Other Income
 for (const bca of budgetRecurringIncome) {
 
-  if (bca.isrecurring === false) {
+  if (bca.isRecurring === false) {
     rowsOtherInc.push({
-      id: bca.categoryid,
-      categoryname: bca.categoryname,
-      plannedamount: bca.plannedamount,
-      actualamount: bca.actualamount
+      id: bca.categoryId,
+      categoryName: bca.categoryName,
+      plannedAmount: bca.plannedAmount,
+      actualAmount: bca.actualAmount
     });
   }
 }
@@ -274,17 +212,17 @@ const columnsOtherInc: GridColDef[] = [
 
 // END NEW
 
-const expensePlanned = budgetCategoryAmounts.reduce((sum, item) => sum + (item.plannedamount || 0), 0);
-const expenseActual = budgetCategoryAmounts.reduce((sum, item) => sum + (item.actualamount || 0), 0);
-const expenseOneTime = budgetCategoryAmounts.reduce((sum, item) => sum + (item.onetimeamount || 0), 0);
+const expensePlanned = budgetCategoryAmounts.reduce((sum, item) => sum + (item.plannedAmount || 0), 0);
+const expenseActual = budgetCategoryAmounts.reduce((sum, item) => sum + (item.actualAmount || 0), 0);
+const expenseOneTime = budgetCategoryAmounts.reduce((sum, item) => sum + (item.onetimeAmount || 0), 0);
 console.log('Expense Planned', expensePlanned)
 console.log('Expense Actual', expenseActual)
 console.log('Expense One Time', expenseOneTime)
 console.log(budgetCategoryAmounts)
 
-const incomePlanned = budgetRecurringIncome.reduce((sum, item) => sum + (item.plannedamount || 0), 0);
-const incomeActual = budgetRecurringIncome.reduce((sum, item) => sum + (item.actualamount || 0), 0);
-const incomeOneTime = budgetRecurringIncome.reduce((sum, item) => sum + (item.onetimeamount || 0), 0);
+const incomePlanned = budgetRecurringIncome.reduce((sum, item) => sum + (item.plannedAmount || 0), 0);
+const incomeActual = budgetRecurringIncome.reduce((sum, item) => sum + (item.actualAmount || 0), 0);
+const incomeOneTime = budgetRecurringIncome.reduce((sum, item) => sum + (item.onetimeAmount || 0), 0);
 console.log('Income Planned', incomePlanned)
 console.log('Income Actual', incomeActual)
 console.log('Income One Time', incomeOneTime)
@@ -292,21 +230,21 @@ console.log('Income One Time', incomeOneTime)
 
 const budgetData = {
   mainSales: [
-      { name: "", startBalance: budgetPage?.startBalance, endBalance: budgetPage?.endBalance, difference: (Number(budgetPage?.startBalance) - Number(budgetPage?.endBalance)) }
+      { name: "", startBalance: budget?.startBalance, endBalance: budget?.endBalance, difference: (Number(budget?.startBalance) - Number(budget?.endBalance)) }
     ]
 };
 const budgetDataExpenses = {
   expenses: [
-    { name: "Expense Planned", value: budgetCategoryAmounts?.reduce((sum, item) => sum + (item.plannedamount || 0), 0) },
-    { name: "Expense Actual", value: budgetCategoryAmounts?.reduce((sum, item) => sum + (item.actualamount || 0), 0) },
-    { name: "Expense One Time", value: budgetCategoryAmounts?.reduce((sum, item) => sum + (item.onetimeamount || 0), 0) }
+    { name: "Expense Planned", value: budgetCategoryAmounts?.reduce((sum, item) => sum + (item.plannedAmount || 0), 0) },
+    { name: "Expense Actual", value: budgetCategoryAmounts?.reduce((sum, item) => sum + (item.actualAmount || 0), 0) },
+    { name: "Expense One Time", value: budgetCategoryAmounts?.reduce((sum, item) => sum + (item.onetimeAmount || 0), 0) }
     ]
 }
 const budgetDataIncome = {
   income: [
-    { name: "Income Planned", value: budgetRecurringIncome?.reduce((sum, item) => sum + (item.plannedamount || 0), 0) },
-    { name: "Income Actual", value: budgetRecurringIncome?.reduce((sum, item) => sum + (item.actualamount || 0), 0) },
-    { name: "Income One Time", value: budgetRecurringIncome?.reduce((sum, item) => sum + (item.onetimeamount || 0), 0) }
+    { name: "Income Planned", value: budgetRecurringIncome?.reduce((sum, item) => sum + (item.plannedAmount || 0), 0) },
+    { name: "Income Actual", value: budgetRecurringIncome?.reduce((sum, item) => sum + (item.actualAmount || 0), 0) },
+    { name: "Income One Time", value: budgetRecurringIncome?.reduce((sum, item) => sum + (item.onetimeAmount || 0), 0) }
     ]
 }
 
@@ -440,7 +378,7 @@ const budgetDataIncome = {
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
           <h2>Recurring Expense</h2>
           {/* <DataGrid rows={rowsRecurringExp} columns={columnsRecurringExp} /> */}
-          <BudgetCategoryGrid items={budgetCategoryAmounts} isRecurring={true} />  {/* Recurring Expenses */}
+          <BudgetCategoryGrid items={budgetCategoryAmounts} isRecurring={true} /> {/* Recurring Expenses */}
         </div>
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
           <h2>Daily Expense</h2>
@@ -466,7 +404,7 @@ const budgetDataIncome = {
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
           <h2>Recurring Income</h2>
           {/* <DataGrid rows={rowsRecurringInc} columns={columnsRecurringInc} /> */}
-          <BudgetCategoryGrid items={budgetRecurringIncome} isRecurring={true} />  {/* Recurring Income */}
+          <BudgetCategoryGrid items={budgetRecurringIncome} isRecurring={true} /> {/* Recurring Income */}
         </div>
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
           <h2>Other Income (Leanne weddings, etc)</h2>
@@ -492,7 +430,7 @@ const budgetDataIncome = {
         {/* NEW TRANSACTIONS: Data Grid MUI */}
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-12">
           <h2>Transactions</h2>
-          <DataGrid rows={rows} columns={columns} />
+          <DataGrid rows={transactions} columns={columns} />
         </div>          
       </div>
 
@@ -621,167 +559,3 @@ const budgetDataIncome = {
   );
 }
 
-
-
-
-// V1
-// "use client";
-
-// import React, { useState, useEffect } from "react";
-// import {
-//   BarChart,
-//   Bar,
-//   XAxis,
-//   YAxis,
-//   CartesianGrid,
-//   Tooltip,
-//   Legend,
-//   ResponsiveContainer,
-//   PieChart,
-//   Pie,
-//   Cell
-// } from "recharts";
-
-// // Mock Data matching a typical TailAdmin eCommerce flow
-// const monthlySalesData = [
-//   { name: "Jan", revenue: 4000, profit: 2400 },
-//   { name: "Feb", revenue: 3000, profit: 1398 },
-//   { name: "Mar", revenue: 9800, profit: 5700 },
-//   { name: "Apr", revenue: 3908, profit: 2780 },
-//   { name: "May", revenue: 4800, profit: 1890 },
-//   { name: "Jun", revenue: 6800, profit: 4300 },
-// ];
-
-// const trafficSourceData = [
-//   { name: "Desktop", value: 450 },
-//   { name: "Mobile", value: 320 },
-//   { name: "Tablet", value: 130 },
-// ];
-
-// const categoryDistributionData = [
-//   { name: "Electronics", value: 400 },
-//   { name: "Clothing", value: 300 },
-//   { name: "Appliances", value: 200 },
-//   { name: "Accessories", value: 100 },
-// ];
-
-// // TailAdmin Palette Colors
-// const COLORS = ["#3c50e0", "#80caee", "#f2994a", "#1c2434"];
-
-// export default function DashboardCharts() {
-//   const [hasMounted, setHasMounted] = useState(false);
-
-//   // Prevent Next.js SSR hydration crashes from internal Recharts window calculations
-//   useEffect(() => {
-//     setHasMounted(true);
-//   }, []);
-
-//   if (!hasMounted) {
-//     return (
-//       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 animate-pulse">
-//         <div className="col-span-1 h-80 rounded-sm bg-white lg:col-span-8"></div>
-//         <div className="col-span-1 h-80 rounded-sm bg-white lg:col-span-4"></div>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="space-y-6">
-      
-//       {/* --- TOP ROW: BAR GRAPH (ACCOMODATING MAIN SITE METRICS) --- */}
-//       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-//         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-12">
-//           <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-//             <div>
-//               <h3 className="text-xl font-bold text-[#1c2434]">Profit & Revenue Analytics</h3>
-//               <p className="text-xs text-[#64748b]">Monthly performance overview</p>
-//             </div>
-//           </div>
-          
-//           <div className="h-80 w-full">
-//             <ResponsiveContainer width="100%" height="100%">
-//               <BarChart
-//                 data={monthlySalesData}
-//                 margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-//               >
-//                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-//                 <XAxis dataKey="name" stroke="#64748b" tickLine={false} fontSize={12} />
-//                 <YAxis stroke="#64748b" tickLine={false} axisLine={false} fontSize={12} />
-//                 <Tooltip 
-//                   contentStyle={{ backgroundColor: "#1c2434", borderRadius: "4px", border: "none" }}
-//                   labelStyle={{ color: "#fff", fontWeight: "bold" }}
-//                 />
-//                 <Legend iconType="circle" wrapperStyle={{ paddingTop: "15px", fontSize: "14px" }} />
-//                 {/* Revenue Bar */}
-//                 <Bar dataKey="revenue" name="Total Revenue" fill="#3c50e0" radius={[4, 4, 0, 0]} maxBarSize={40} />
-//                 {/* Profit Bar */}
-//                 <Bar dataKey="profit" name="Net Profit" fill="#80caee" radius={[4, 4, 0, 0]} maxBarSize={40} />
-//               </BarChart>
-//             </ResponsiveContainer>
-//           </div>
-//         </div>
-//       </div>
-
-//       {/* --- BOTTOM ROW: PIE GRAPH & DONUT GRAPH SPLIT --- */}
-//       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        
-//         {/* DONUT CHART BLOCK */}
-//         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
-//           <h3 className="text-lg font-bold text-[#1c2434] mb-1">Traffic Channels</h3>
-//           <p className="text-xs text-[#64748b] mb-4">Device classification shares</p>
-          
-//           <div className="h-64 w-full flex items-center justify-center">
-//             <ResponsiveContainer width="100%" height="100%">
-//               <PieChart>
-//                 <Pie
-//                   data={trafficSourceData}
-//                   cx="50%"
-//                   cy="50%"
-//                   innerRadius={60} // Creates the internal hole for the Donut shape
-//                   outerRadius={85}
-//                   paddingAngle={3}
-//                   dataKey="value"
-//                 >
-//                   {trafficSourceData.map((entry, index) => (
-//                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-//                   ))}
-//                 </Pie>
-//                 <Tooltip />
-//                 <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" />
-//               </PieChart>
-//             </ResponsiveContainer>
-//           </div>
-//         </div>
-
-//         {/* STANDARD PIE CHART BLOCK */}
-//         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
-//           <h3 className="text-lg font-bold text-[#1c2434] mb-1">Category Distribution</h3>
-//           <p className="text-xs text-[#64748b] mb-4">Sales split by inventory type</p>
-          
-//           <div className="h-64 w-full flex items-center justify-center">
-//             <ResponsiveContainer width="100%" height="100%">
-//               <PieChart>
-//                 <Pie
-//                   data={categoryDistributionData}
-//                   cx="50%"
-//                   cy="50%"
-//                   outerRadius={85} // Filled completely to make a standard solid Pie
-//                   labelLine={false}
-//                   dataKey="value"
-//                 >
-//                   {categoryDistributionData.map((entry, index) => (
-//                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-//                   ))}
-//                 </Pie>
-//                 <Tooltip />
-//                 <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" />
-//               </PieChart>
-//             </ResponsiveContainer>
-//           </div>
-//         </div>
-
-//       </div>
-
-//     </div>
-//   );
-// }
