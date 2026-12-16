@@ -15,72 +15,46 @@ import {
   Cell
 } from "recharts";
 
+import { Transaction } from '@/interfaces/ITransaction';
+import { BudgetPage } from '@/interfaces/IBudgetPage';
+import { BudgetCategoryAmounts } from '@/interfaces/IBudgetCategoryAmounts';
+import { BudgetRecurringIncome } from '@/interfaces/IBudgetRecurringIncome';
+import { RecurringExpense } from '@/interfaces/IRecurringExpense';
+import { RecurringIncome } from '@/interfaces/IRecurringIncome';
+
+import BudgetCategoryGrid from "./BudgetCategoryGrid";
+
+
+// import { PieChart2 } from '@mui/x-charts/PieChart';
+// import { useDrawingArea } from '@mui/x-charts/hooks';
+// import { styled } from '@mui/material/styles';
+// const size = {
+//   width: 200,
+//   height: 200,
+// };
+
+// const StyledText = styled('text')(({ theme }) => ({
+//   fill: theme.palette.text.primary,
+//   textAnchor: 'middle',
+//   dominantBaseline: 'central',
+//   fontSize: 20,
+// }));
+
+// function PieCenterLabel({ children }: { children: React.ReactNode }) {
+//   const { width, height, left, top } = useDrawingArea();
+//   return (
+//     <StyledText x={left + width / 2} y={top + height / 2}>
+//       {children}
+//     </StyledText>
+//   );
+// }
+
 interface DashboardChartsProps {
   budgetPage: BudgetPage;
   budgetCategoryAmounts: BudgetCategoryAmounts[];
   budgetRecurringIncome: BudgetRecurringIncome[];
-  transactions: Transactions[];
+  transactions: Transaction[];
 }
-
-interface BudgetPage {
-  budgetName: string;
-  budgetMonthYear: number; 
-  startBalance: number;
-  endBalance: number;
-  increaseInSavings: number;
-  decreaseInSavings: number; 
-  createDate: Date;
-}
-
-// I made these interface number properties all lowercase to match database columns. Otherwise it breaks. Why?
-interface BudgetCategoryAmounts {
-  categoryid: bigint; 
-  id: bigint;
-  categoryname: string; 
-  plannedamount: number; 
-  actualamount: number;
-  onetimeamount: number; 
-  expensesdifference: number;
-  isrecurring: boolean;
-  recurringexpenseid: bigint;
-  recurringincomeid: bigint;
-}
-
-interface BudgetRecurringIncome {
-  categoryid: bigint;
-  id: bigint;
-  categoryname: string; 
-  plannedamount: number; 
-  actualamount: number;
-  onetimeamount: number; 
-  incomedifference: number;
-  isrecurring: boolean;
-  recurringexpenseID: bigint;
-  recurringincomeID: bigint;
-}
-
-interface RecurringExpense {
-  id: bigint;
-  categoryname: string; 
-  plannedamount: number; 
-  actualamount: number;
-}
-
-interface RecurringIncome {
-  id: bigint;
-  categoryname: string; 
-  plannedamount: number; 
-  actualamount: number;
-}
-
-interface Transaction {
-  id: bigint, 
-  transactionDescription: string, 
-  categoryName: string, 
-  amount: number, 
-  transactionDate: Date
-}
-
 // ==========================================
 // 📊 TIME-SERIES EXPERIMENTAL DATASETS
 // ==========================================
@@ -198,6 +172,7 @@ const rowsOtherInc: RecurringIncome[] = [];
 for (const transaction of transactions) {
   rows.push({
     id: transaction.transactionid,
+    transactionid: transaction.transactionid,
     transactionDate: transaction.transactiondate,
     amount: transaction.amount,
     transactionDescription: transaction.transactiondescription,
@@ -425,6 +400,9 @@ const budgetDataIncome = {
                 <Tooltip />
                 <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" />
               </PieChart>
+              {/* <PieChart series={[{ budgetDataIncome, innerRadius: 80 }]} {...size}>
+      <PieCenterLabel>Center label</PieCenterLabel>
+    </PieChart> */}
             </ResponsiveContainer>
           </div>
         </div>
@@ -461,11 +439,13 @@ const budgetDataIncome = {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
           <h2>Recurring Expense</h2>
-          <DataGrid rows={rowsRecurringExp} columns={columnsRecurringExp} />
+          {/* <DataGrid rows={rowsRecurringExp} columns={columnsRecurringExp} /> */}
+          <BudgetCategoryGrid items={budgetCategoryAmounts} isRecurring={true} />  {/* Recurring Expenses */}
         </div>
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
           <h2>Daily Expense</h2>
-          <DataGrid rows={rowsDailyExp} columns={columnsDailyExp} />
+          {/* <DataGrid rows={rowsDailyExp} columns={columnsDailyExp} /> */}
+          <BudgetCategoryGrid items={budgetCategoryAmounts} isRecurring={false} /> {/* Daily Expenses */}
         </div>
       </div>
 
@@ -485,11 +465,13 @@ const budgetDataIncome = {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
           <h2>Recurring Income</h2>
-          <DataGrid rows={rowsRecurringInc} columns={columnsRecurringInc} />
+          {/* <DataGrid rows={rowsRecurringInc} columns={columnsRecurringInc} /> */}
+          <BudgetCategoryGrid items={budgetRecurringIncome} isRecurring={true} />  {/* Recurring Income */}
         </div>
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
           <h2>Other Income (Leanne weddings, etc)</h2>
-          <DataGrid rows={rowsOtherInc} columns={columnsOtherInc} />
+          {/* <DataGrid rows={rowsOtherInc} columns={columnsOtherInc} /> */}
+          <BudgetCategoryGrid items={budgetRecurringIncome} isRecurring={false} /> {/* Other Income */}
         </div>
       </div>
       

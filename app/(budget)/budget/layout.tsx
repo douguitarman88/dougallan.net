@@ -108,14 +108,14 @@ export default async function DashboardLayout({
                   { label: "Marketing", href: "#" },
                 ] 
               },
-              { 
-                label: "AI Assistant", 
-                icon: "🤖",
-                subItems: [
-                  { label: "Text Generator", href: "#" },
-                  { label: "Image Generator", href: "#" },
-                ]
-              },
+              // { 
+              //   label: "AI Assistant", 
+              //   icon: "🤖",
+              //   subItems: [
+              //     { label: "Text Generator", href: "#" },
+              //     { label: "Image Generator", href: "#" },
+              //   ]
+              // },
               { label: "Calendar", icon: "📅" },
               { label: "Profile", icon: "👤" },
               { label: "Settings", icon: "⚙️" },

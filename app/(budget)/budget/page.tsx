@@ -3,6 +3,7 @@ import { createClient } from '@/utils/supabase/server'
 import { signOut } from '../../(login)/login/actions' //'../login/actions'
 import DashboardCharts from "@/components/budget/DashboardCharts";
 import SideBarTest from '@/components/budget/sidebar';
+import Transaction from '@/interfaces/ITransaction';
 
 
 export default async function BudgetPage() {
@@ -14,7 +15,15 @@ export default async function BudgetPage() {
   let budgetPage = null
   let budgetCategoryAmounts = null;
   let budgetRecurringIncome = null;
-  let transactions = null;
+  let transactions: Transaction[];
+
+//   interface Transactions {
+//   id: bigint, 
+//   transactionDescription: string, 
+//   categoryName: string, 
+//   amount: number, 
+//   transactionDate: Date
+// }
 
   if (user) {
     const { data: budgetData } = await supabase.rpc("getbudgetpage_budget", {
@@ -37,8 +46,7 @@ export default async function BudgetPage() {
     })
     transactions = transactionsData
   }
-//console.log(budgetCategoryAmounts)
-
+//console.log(transactions)
 
 
   const firstName = user?.user_metadata?.first_name || "Guest"
