@@ -1,4 +1,4 @@
-type TransactionRow = {
+export type TransactionRow = {
   id: number,
   transactionid: number,
   transactiondescription: string,
@@ -16,13 +16,13 @@ export interface Transaction {
   transactionDate: string
 }
 
-export function mapTransaction(row: TransactionRow): Transaction {
-  return {
-    id: row.transactionid,
-    transactionId: row.transactionid,
-    transactionDescription: row.transactiondescription,
-    categoryName: row.categoryname,
-    amount: row.amount,
-    transactionDate: row.transactiondate,
-  };
-}
+// export function mapTransaction(row: TransactionRow): Transaction {
+//   return {
+//     id: row.transactionid,
+//     transactionId: row.transactionid,
+//     transactionDescription: row.transactiondescription,
+//     categoryName: row.categoryname,
+//     amount: row.amount,
+//     transactionDate: row.transactiondate,
+//   };
+// }

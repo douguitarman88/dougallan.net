@@ -3,10 +3,17 @@ import { createClient } from '@/utils/supabase/server'
 import { signOut } from '../../(login)/login/actions' //'../login/actions'
 import DashboardCharts from "@/components/budget/DashboardCharts";
 import SideBarTest from '@/components/budget/sidebar';
-import { Transaction, mapTransaction } from '@/interfaces/ITransaction';
-import { Budget, mapBudget } from '@/interfaces/IBudget';
-import { BudgetCategoryAmount, mapBudgetCategoryAmount } from '@/interfaces/IBudgetCategoryAmount';
-import { BudgetRecurringIncome, mapBudgetRecurringIncome } from '@/interfaces/IBudgetRecurringIncome';
+import { Transaction } from '@/interfaces/ITransaction';
+import { mapTransaction } from '@/utils/mappers/transaction';
+
+import { Budget } from '@/interfaces/IBudget';
+import { mapBudget } from '@/utils/mappers/budget';
+
+import { BudgetCategoryAmount } from '@/interfaces/IBudgetCategoryAmount';
+import { mapBudgetCategoryAmount } from '@/utils/mappers/budgetCategoryAmount';
+
+import { BudgetRecurringIncome } from '@/interfaces/IBudgetRecurringIncome';
+import { mapBudgetRecurringIncome } from '@/utils/mappers/budgetRecurringIncome';
 
 
 export default async function BudgetPage() {

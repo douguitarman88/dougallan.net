@@ -1,4 +1,4 @@
-type BudgetRow = {
+export type BudgetRow = {
   budgetname: string;
   budgetmonthyear: number; 
   startbalance: number;
@@ -16,16 +16,4 @@ export interface Budget {
   increaseInSavings: number;
   decreaseInSavings: number; 
   createDate: string;
-}
-
-export function mapBudget(row: BudgetRow): Budget {
-  return {
-    budgetName: row.budgetname,
-    budgetMonthYear: row.budgetmonthyear,
-    startBalance: row.startbalance,
-    endBalance: row.endbalance,
-    increaseInSavings: row.increaseinsavings,
-    decreaseInSavings: row.decreaseinsavings,
-    createDate: row.createdate
-  };
 }

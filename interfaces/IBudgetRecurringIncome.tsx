@@ -1,4 +1,4 @@
-type BudgetRecurringIncomeRow = {
+export type BudgetRecurringIncomeRow = {
   categoryid: number,
   id: number,
   categoryname: string, 
@@ -21,19 +21,4 @@ export interface BudgetRecurringIncome {
   isRecurring: boolean,
   recurringExpenseId: number,
   recurringIncomeId: number
-}
-
-export function mapBudgetRecurringIncome(row: BudgetRecurringIncomeRow): BudgetRecurringIncome {
-  return {
-    categoryId: row.categoryid,
-    id: row.id,
-    categoryName: row.categoryname, 
-    plannedAmount: row.plannedamount, 
-    actualAmount: row.actualamount,
-    onetimeAmount: row.onetimeamount, 
-    incomeDifference: row.incomedifference,
-    isRecurring: row.isrecurring,
-    recurringExpenseId: row.recurringexpenseid,
-    recurringIncomeId: row.recurringincomeid
-  };
 }
