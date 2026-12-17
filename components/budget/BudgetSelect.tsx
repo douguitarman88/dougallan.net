@@ -10,13 +10,13 @@ const selectOptions: SelectOption[] = [
 ];
 
 interface BudgetSelectProps {
-  currentFilter: SelectedValue;
+  budgetId: SelectedValue;
   options?: SelectOption[];
   className?: string;
 }
 
 export function BudgetSelect({
-  currentFilter,
+  budgetId,
   options = selectOptions,
   className = '',
 }: BudgetSelectProps) {
@@ -34,7 +34,7 @@ export function BudgetSelect({
 
   return (
     <select
-      value={currentFilter}
+      value={budgetId}
       onChange={(e) => handleChange(e.target.value as SelectedValue)}
       className={`relative z-20 inline-flex text-sm font-medium bg-transparent text-[#1c2434] pr-8 pl-2 py-1.5 outline-hidden appearance-none cursor-pointer ${className}`}
     >

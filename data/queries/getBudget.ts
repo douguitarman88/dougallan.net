@@ -1,0 +1,19 @@
+import { createClient } from '@/utils/supabase/server';
+import { Budget } from '@/interfaces/IBudget';
+import { mapBudget } from '@/utils/mappers/budget';
+
+export async function getBudget(budgetId: string) {
+
+    const supabase = await createClient();
+    const { data: budgetData, error } = await supabase.rpc('getbudgetpage_budget', {
+        p_budgetid: budgetId,
+    });
+
+    let budget: Budget | null = null;
+
+    budget = budgetData?.[0] ? mapBudget(budgetData[0]) : null
+
+    if (error) throw error;
+
+    return budget;
+}

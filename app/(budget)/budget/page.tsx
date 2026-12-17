@@ -1,19 +1,20 @@
 import { redirect } from 'next/navigation';
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/server';
 import { signOut } from '../../(login)/login/actions' //'../login/actions'
 import DashboardCharts from "@/components/budget/DashboardCharts";
 import SideBarTest from '@/components/budget/sidebar';
+
 import { Transaction } from '@/interfaces/ITransaction';
-import { mapTransaction } from '@/utils/mappers/transaction';
+import { getBudgetTransactions } from '@/data/queries/getBudgetTransactions';
 
 import { Budget } from '@/interfaces/IBudget';
-import { mapBudget } from '@/utils/mappers/budget';
+import { getBudget } from '@/data/queries/getBudget';
 
 import { BudgetCategoryAmount } from '@/interfaces/IBudgetCategoryAmount';
-import { mapBudgetCategoryAmount } from '@/utils/mappers/budgetCategoryAmount';
+import { getBudgetCategoryAmounts } from '@/data/queries/getBudgetCategoryAmounts';
 
 import { BudgetRecurringIncome } from '@/interfaces/IBudgetRecurringIncome';
-import { mapBudgetRecurringIncome } from '@/utils/mappers/budgetRecurringIncome';
+import { getBudgetPageRecurringIncome } from '@/data/queries/getBudgetPageRecurringIncome';
 
 import { BudgetSelect } from '@/components/budget/BudgetSelect';
 import type { SelectedValue } from '@/interfaces/ISelectOption';
@@ -25,7 +26,7 @@ interface PageProps {
 
 export default async function BudgetPage({ searchParams }: PageProps) {
   const resolvedParams = await searchParams;
-  const currentFilter = (resolvedParams.filter as SelectedValue) || '1';
+  const budgetId = (resolvedParams.filter as SelectedValue) || '1';
   
   const supabase = await createClient();
   // 2. Fetch the user profile data securely on the backend
@@ -37,27 +38,11 @@ export default async function BudgetPage({ searchParams }: PageProps) {
   let budgetRecurringIncome: BudgetRecurringIncome[] = [];
   let transactions: Transaction[] = [];
 
-
   if (user) {
-    const { data: budgetData } = await supabase.rpc("getbudgetpage_budget", {
-      p_budgetid: currentFilter
-    })
-    budget = budgetData?.[0] ? mapBudget(budgetData[0]) : null;
-
-    const { data: budgetCategoryAmountsData } = await supabase.rpc("getbudgetpage_budgetcatamounts", {
-      p_budgetid: currentFilter
-    })
-    budgetCategoryAmounts = (budgetCategoryAmountsData ?? []).map(mapBudgetCategoryAmount); //budgetCategoryAmountsData
-
-    const { data: budgetRecurringIncomeData } = await supabase.rpc("getbudgetpage_recurringincome", {
-      p_budgetid: currentFilter
-    })
-    budgetRecurringIncome = (budgetRecurringIncomeData ?? []).map(mapBudgetRecurringIncome); //budgetRecurringIncomeData
-
-    const { data: transactionsData } = await supabase.rpc("getbudgetpage_transactions", {
-      p_budgetid: currentFilter
-    })
-    transactions = (transactionsData ?? []).map(mapTransaction);
+    budget = await getBudget(budgetId);
+    budgetCategoryAmounts = await getBudgetCategoryAmounts(budgetId);
+    budgetRecurringIncome = await getBudgetPageRecurringIncome(budgetId);
+    transactions = await getBudgetTransactions(budgetId);
   }
 //console.log(transactions)
 
@@ -83,7 +68,7 @@ export default async function BudgetPage({ searchParams }: PageProps) {
               {budget && <p>{budget.budgetName}</p>}
 
               {/* Budget DDL */}
-              <BudgetSelect currentFilter={currentFilter} />
+              <BudgetSelect budgetId={budgetId} />
 
       {/* <p>Logged in as: <strong>{user.email}</strong></p> */}
 
