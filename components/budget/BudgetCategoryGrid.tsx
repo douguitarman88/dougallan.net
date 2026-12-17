@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import { BudgetItem, mapBudgetItem } from '@/interfaces/IBudgetItem';
+import { BudgetItem } from '@/interfaces/IBudgetItem';
 import { currencyFormatter, dateFormatter } from '@/utils/formatters/formatter';
 
 interface BudgetCategoryGridProps {
