@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server'
 import { signOut } from '../../(login)/login/actions' //'../login/actions'
 import DashboardCharts from "@/components/budget/DashboardCharts";
@@ -15,8 +15,18 @@ import { mapBudgetCategoryAmount } from '@/utils/mappers/budgetCategoryAmount';
 import { BudgetRecurringIncome } from '@/interfaces/IBudgetRecurringIncome';
 import { mapBudgetRecurringIncome } from '@/utils/mappers/budgetRecurringIncome';
 
+import { TimeFilterSelect } from '@/components/budget/budgetDDL';
+import type { FilterType } from '@/types/filters';
 
-export default async function BudgetPage() {
+interface PageProps {
+  searchParams: Promise<{ filter?: string }>;
+}
+
+
+export default async function BudgetPage({ searchParams }: PageProps) {
+  const resolvedParams = await searchParams;
+  const currentFilter = (resolvedParams.filter as FilterType) || '7days';
+  
   const supabase = await createClient();
   // 2. Fetch the user profile data securely on the backend
   const { data: { user } } = await supabase.auth.getUser()
@@ -26,6 +36,7 @@ export default async function BudgetPage() {
   let budgetCategoryAmounts: BudgetCategoryAmount[] = [];
   let budgetRecurringIncome: BudgetRecurringIncome[] = [];
   let transactions: Transaction[] = [];
+
 
   if (user) {
     const { data: budgetData } = await supabase.rpc("getbudgetpage_budget", {
@@ -70,6 +81,8 @@ export default async function BudgetPage() {
               <h1 className="text-5xl font-black text-slate-900 tracking-tighter">Current Budget</h1>
               <h1>Welcome {firstName} to your Budget</h1>
               {budget && <p>{budget.budgetName}</p>}
+
+
       {/* <p>Logged in as: <strong>{user.email}</strong></p> */}
 
       {/* 1. Only show the logout button if a user session actually exists */}
