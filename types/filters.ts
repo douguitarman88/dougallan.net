@@ -1,6 +1,7 @@
-export type FilterType = '7days' | 'month' | 'year';
+// DEPRECATED
+export type SelectedValue = '1' | '2';
 
 export interface FilterOption {
-  value: FilterType;
+  value: SelectedValue;
   label: string;
 }

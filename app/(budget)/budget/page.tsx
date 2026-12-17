@@ -15,8 +15,8 @@ import { mapBudgetCategoryAmount } from '@/utils/mappers/budgetCategoryAmount';
 import { BudgetRecurringIncome } from '@/interfaces/IBudgetRecurringIncome';
 import { mapBudgetRecurringIncome } from '@/utils/mappers/budgetRecurringIncome';
 
-import { TimeFilterSelect } from '@/components/budget/budgetDDL';
-import type { FilterType } from '@/types/filters';
+import { BudgetSelect } from '@/components/budget/BudgetSelect';
+import type { SelectedValue } from '@/interfaces/ISelectOption';
 
 interface PageProps {
   searchParams: Promise<{ filter?: string }>;
@@ -25,7 +25,7 @@ interface PageProps {
 
 export default async function BudgetPage({ searchParams }: PageProps) {
   const resolvedParams = await searchParams;
-  const currentFilter = (resolvedParams.filter as FilterType) || '7days';
+  const currentFilter = (resolvedParams.filter as SelectedValue) || '1';
   
   const supabase = await createClient();
   // 2. Fetch the user profile data securely on the backend
@@ -40,22 +40,22 @@ export default async function BudgetPage({ searchParams }: PageProps) {
 
   if (user) {
     const { data: budgetData } = await supabase.rpc("getbudgetpage_budget", {
-      p_budgetid: 1
+      p_budgetid: currentFilter
     })
     budget = budgetData?.[0] ? mapBudget(budgetData[0]) : null;
 
     const { data: budgetCategoryAmountsData } = await supabase.rpc("getbudgetpage_budgetcatamounts", {
-      p_budgetid: 1
+      p_budgetid: currentFilter
     })
     budgetCategoryAmounts = (budgetCategoryAmountsData ?? []).map(mapBudgetCategoryAmount); //budgetCategoryAmountsData
 
     const { data: budgetRecurringIncomeData } = await supabase.rpc("getbudgetpage_recurringincome", {
-      p_budgetid: 1
+      p_budgetid: currentFilter
     })
     budgetRecurringIncome = (budgetRecurringIncomeData ?? []).map(mapBudgetRecurringIncome); //budgetRecurringIncomeData
 
     const { data: transactionsData } = await supabase.rpc("getbudgetpage_transactions", {
-      p_budgetid: 1
+      p_budgetid: currentFilter
     })
     transactions = (transactionsData ?? []).map(mapTransaction);
   }
@@ -82,6 +82,8 @@ export default async function BudgetPage({ searchParams }: PageProps) {
               <h1>Welcome {firstName} to your Budget</h1>
               {budget && <p>{budget.budgetName}</p>}
 
+              {/* Budget DDL */}
+              <BudgetSelect currentFilter={currentFilter} />
 
       {/* <p>Logged in as: <strong>{user.email}</strong></p> */}
 
