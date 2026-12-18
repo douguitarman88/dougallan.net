@@ -11,9 +11,9 @@ export async function getBudget(budgetId: string) {
 
     let budget: Budget | null = null;
 
-    budget = budgetData?.[0] ? mapBudget(budgetData[0]) : null
-
     if (error) throw error;
+    
+    budget = budgetData?.[0] ? mapBudget(budgetData[0]) : null
 
     return budget;
 }

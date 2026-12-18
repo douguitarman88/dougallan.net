@@ -115,7 +115,7 @@ const rowsDailyExp: RecurringExpense[] = [];
 const rowsRecurringInc: RecurringIncome[] = [];
 const rowsOtherInc: RecurringIncome[] = [];
 
-const columns: GridColDef[] = [
+const columnsTransactions: GridColDef[] = [
   //{ field: 'transactionId', headerName: 'id', visible: false },
   { field: 'transactionDate', headerName: 'Transaction Date', width: 240, valueGetter: (value) => (value ? new Date(value) : null),
     valueFormatter: (value: Date | null) =>
@@ -123,7 +123,8 @@ const columns: GridColDef[] = [
   { field: 'amount', headerName: 'Amount', width: 240, valueFormatter: (value: number | null) =>
       value == null ? '' : currencyFormatter.format(value) },
   { field: 'transactionDescription', headerName: 'Description', width: 240 },
-  { field: 'categoryName', headerName: 'Category', width: 240 }
+  { field: 'categoryName', headerName: 'Category', width: 240 },
+  { field: 'isRecurring', headerName: 'Is Recurring' }
 ];
 
 // Recurring Expenses
@@ -262,7 +263,7 @@ const budgetDataIncome = {
 
   // Bind active dynamic data based on current state hook
   const activeData = datasets[timeFilter];
-
+console.log(transactions)
   return (
     <div className="space-y-6">
       
@@ -413,7 +414,7 @@ const budgetDataIncome = {
         {/* NEW TRANSACTIONS: Data Grid MUI */}
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-12">
           <h2>Transactions</h2>
-          <DataGrid rows={transactions} columns={columns} />
+          <DataGrid rows={transactions} columns={columnsTransactions} />
         </div>          
       </div>
 

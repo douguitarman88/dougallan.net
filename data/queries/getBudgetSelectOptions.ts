@@ -9,9 +9,9 @@ export async function getBudgetSelectOptions() {
 
     let budgetSelectOptions: BudgetSelectOption[] = [];
 
-    budgetSelectOptions = (data ?? []).map(mapBudgetSelectOption);
-
     if (error) throw error;
+    
+    budgetSelectOptions = (data ?? []).map(mapBudgetSelectOption);
 
     return budgetSelectOptions;
 }

@@ -4,6 +4,7 @@ export type TransactionRow = {
   transactiondescription: string,
   categoryname: string,
   amount: number,
+  isrecurring: boolean,
   transactiondate: string
 }
 
@@ -13,16 +14,6 @@ export interface Transaction {
   transactionDescription: string, 
   categoryName: string, 
   amount: number, 
+  isRecurring: boolean,
   transactionDate: string
 }
-
-// export function mapTransaction(row: TransactionRow): Transaction {
-//   return {
-//     id: row.transactionid,
-//     transactionId: row.transactionid,
-//     transactionDescription: row.transactiondescription,
-//     categoryName: row.categoryname,
-//     amount: row.amount,
-//     transactionDate: row.transactiondate,
-//   };
-// }

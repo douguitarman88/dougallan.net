@@ -11,9 +11,9 @@ export async function getBudgetPageRecurringIncome(budgetId: string) {
 
     let budgetRecurringIncome: BudgetRecurringIncome[] = [];
 
-    budgetRecurringIncome = (budgetRecurringIncomeData ?? []).map(mapBudgetRecurringIncome);
-
     if (error) throw error;
+    
+    budgetRecurringIncome = (budgetRecurringIncomeData ?? []).map(mapBudgetRecurringIncome);
 
     return budgetRecurringIncome;
 }

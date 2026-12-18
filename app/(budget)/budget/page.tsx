@@ -22,6 +22,10 @@ import type { SelectedValue } from '@/interfaces/ISelectOption';
 
 import { IBudgetPageProps } from '@/interfaces/IBudgetPageProps';
 
+// test
+import { CategorySelectOption } from '@/interfaces/ICategory';
+import { getCategorySelectOptions } from '@/data/queries/getCategorySelectOptions';
+
 export default async function BudgetPage({ searchParams }: IBudgetPageProps) {
   const resolvedParams = await searchParams;
   const budgetId = (resolvedParams.filter as SelectedValue) || '1';
@@ -36,6 +40,11 @@ export default async function BudgetPage({ searchParams }: IBudgetPageProps) {
   let budgetRecurringIncome: BudgetRecurringIncome[] = [];
   let transactions: Transaction[] = [];
   let budgetSelectOptions: BudgetSelectOption[] = [];
+  // test
+  let categorySelectOptions: CategorySelectOption[] = [];
+
+categorySelectOptions = await getCategorySelectOptions();
+console.log(categorySelectOptions)
 
   if (user) {
     // ALL AT ONCE METHOD
@@ -45,12 +54,14 @@ export default async function BudgetPage({ searchParams }: IBudgetPageProps) {
       budgetRecurringIncome,
       transactions,
       budgetSelectOptions,
+      //categorySelectOptions
     ] = await Promise.all([
       getBudget(budgetId),
       getBudgetCategoryAmounts(budgetId),
       getBudgetPageRecurringIncome(budgetId),
       getBudgetTransactions(budgetId),
-      getBudgetSelectOptions()
+      getBudgetSelectOptions(),
+      //getCategorySelectOptions()
   ]);
     // ONE AFTER THE OTHER METHOD
     // budget = await getBudget(budgetId);
@@ -58,6 +69,7 @@ export default async function BudgetPage({ searchParams }: IBudgetPageProps) {
     // budgetRecurringIncome = await getBudgetPageRecurringIncome(budgetId);
     // transactions = await getBudgetTransactions(budgetId);
     // budgetSelectOptions = await getBudgetSelectOptions();
+    //categorySelectOptions = await getCategorySelectOptions()
   }
 
   const firstName = user?.user_metadata?.first_name || "Guest"

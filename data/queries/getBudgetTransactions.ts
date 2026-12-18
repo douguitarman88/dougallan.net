@@ -11,9 +11,9 @@ export async function getBudgetTransactions(budgetId: string) {
 
     let transactions: Transaction[] = [];
 
-    transactions = (transactionsData ?? []).map(mapTransaction);
-
     if (error) throw error;
+    
+    transactions = (transactionsData ?? []).map(mapTransaction);
 
     return transactions;
 }

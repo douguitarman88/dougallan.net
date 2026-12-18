@@ -11,9 +11,9 @@ export async function getBudgetCategoryAmounts(budgetId: string) {
 
     let budgetCategoryAmounts: BudgetCategoryAmount[] = [];
 
-    budgetCategoryAmounts = (budgetCategoryAmountsData ?? []).map(mapBudgetCategoryAmount);
-
     if (error) throw error;
+    
+    budgetCategoryAmounts = (budgetCategoryAmountsData ?? []).map(mapBudgetCategoryAmount);
 
     return budgetCategoryAmounts;
 }
