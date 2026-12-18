@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   BarChart,
   Bar,
@@ -15,24 +15,11 @@ import {
   Cell
 } from "recharts";
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
-
-import { Transaction } from '@/interfaces/ITransaction';
-import { Budget } from '@/interfaces/IBudget';
-import { BudgetCategoryAmount } from '@/interfaces/IBudgetCategoryAmount';
-import { BudgetRecurringIncome } from '@/interfaces/IBudgetRecurringIncome';
 import { RecurringExpense } from '@/interfaces/IRecurringExpense';
 import { RecurringIncome } from '@/interfaces/IRecurringIncome';
-
+import type { IDashboardChartsProps } from '@/interfaces/IDashboardChartsProps';
 import BudgetCategoryGrid from "./BudgetCategoryGrid";
-
 import { currencyFormatter, dateFormatter } from '@/utils/formatters/formatter';
-
-interface DashboardChartsProps {
-  budget: Budget;
-  budgetCategoryAmounts: BudgetCategoryAmount[];
-  budgetRecurringIncome: BudgetRecurringIncome[];
-  transactions: Transaction[];
-}
 
 const datasets = {
   "7days": {
@@ -105,8 +92,8 @@ export default function DashboardCharts({
   budgetCategoryAmounts, 
   budgetRecurringIncome,
   transactions
-}: DashboardChartsProps) {
-  const [hasMounted, setHasMounted] = useState(false);
+}: IDashboardChartsProps) {
+
   // Track selected dropdown period state
   const [timeFilter, setTimeFilter] = useState<FilterType>("month");
 
@@ -249,21 +236,9 @@ const budgetDataIncome = {
     ]
 }
 
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  if (!hasMounted) {
-    return (
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 animate-pulse">
-        <div className="col-span-1 h-80 rounded-sm bg-white lg:col-span-12"></div>
-      </div>
-    );
-  }
-
   // Bind active dynamic data based on current state hook
   const activeData = datasets[timeFilter];
-console.log(transactions)
+//console.log(transactions)
   return (
     <div className="space-y-6">
       

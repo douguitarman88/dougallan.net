@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 //import { signOut } from '../../(login)/login/actions' //'../login/actions'
 import DashboardCharts from "@/components/budget/DashboardCharts";
+import { DashboardChartsClient } from '@/components/budget/DashboardChartsClient';
 import SideBarTest from '@/components/budget/sidebar';
 
 import { Transaction } from '@/interfaces/ITransaction';
@@ -26,6 +27,7 @@ import { IBudgetPageProps } from '@/interfaces/IBudgetPageProps';
 import { CategorySelectOption } from '@/interfaces/ICategory';
 import { CategorySelect } from '@/components/budget/CategorySelect';
 import { getCategorySelectOptions } from '@/data/queries/getCategorySelectOptions';
+import { AddTransactionForm } from '@/components/budget/forms/transaction/addTransaction';
 
 export default async function BudgetPage({ params }: IBudgetPageProps) {
   const resolvedParams = await params;
@@ -137,9 +139,21 @@ export default async function BudgetPage({ params }: IBudgetPageProps) {
            </div>
         </div> */}
 
+        {/* TESTING FORM */}
+        <AddTransactionForm
+          budgetId={budgetId}
+          categoryOptions={categorySelectOptions}
+        />
+
         {/* --- INJECT THE RECHARTS LAYOUT INTERACTIVITY HERE --- */}
         {budget && (
-          <DashboardCharts budget={budget} budgetCategoryAmounts={budgetCategoryAmounts} budgetRecurringIncome={budgetRecurringIncome} transactions={transactions} />
+          // <DashboardCharts budget={budget} budgetCategoryAmounts={budgetCategoryAmounts} budgetRecurringIncome={budgetRecurringIncome} transactions={transactions} />
+          <DashboardChartsClient
+            budget={budget}
+            budgetCategoryAmounts={budgetCategoryAmounts}
+            budgetRecurringIncome={budgetRecurringIncome}
+            transactions={transactions}
+          />
         )}
      </div>
   </main>
