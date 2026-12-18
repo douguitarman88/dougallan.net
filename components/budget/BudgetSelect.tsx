@@ -1,25 +1,14 @@
-// src/components/TimeFilterSelect.tsx
 'use client';
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import type { SelectOption, SelectedValue } from '@/interfaces/ISelectOption';
-
-const selectOptions: SelectOption[] = [
-  { label: 'Default Demo Budget', value: '1' },
-  { label: 'March 2025 Test', value: '2' }
-];
-
-interface BudgetSelectProps {
-  budgetId: SelectedValue;
-  options?: SelectOption[];
-  className?: string;
-}
+import type { SelectedValue } from '@/interfaces/ISelectOption';
+import { IBudgetSelectProps } from '@/interfaces/IBudgetSelectProps';
 
 export function BudgetSelect({
   budgetId,
-  options = selectOptions,
+  options = [],
   className = '',
-}: BudgetSelectProps) {
+}: IBudgetSelectProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -33,16 +22,22 @@ export function BudgetSelect({
   };
 
   return (
+    <>
     <select
       value={budgetId}
       onChange={(e) => handleChange(e.target.value as SelectedValue)}
       className={`relative z-20 inline-flex text-sm font-medium bg-transparent text-[#1c2434] pr-8 pl-2 py-1.5 outline-hidden appearance-none cursor-pointer ${className}`}
     >
       {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
+        <option key={option.budgetId} value={option.budgetId}>
+          {option.budgetName}
         </option>
       ))}
     </select>
+    {/* Custom Arrow Accent Icon */}
+    <span className="absolute top-1/2 right-4 z-10 -translate-y-1/2 text-xs pointer-events-none text-[#64748b]">
+      ▼
+    </span>
+    </>
   );
 }

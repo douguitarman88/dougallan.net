@@ -6,8 +6,9 @@ import SideBarTest from '@/components/budget/sidebar';
 
 import { Transaction } from '@/interfaces/ITransaction';
 import { getBudgetTransactions } from '@/data/queries/getBudgetTransactions';
+import { getBudgetSelectOptions } from '@/data/queries/getBudgetSelectOptions';
 
-import { Budget } from '@/interfaces/IBudget';
+import { Budget, BudgetSelectOption } from '@/interfaces/IBudget';
 import { getBudget } from '@/data/queries/getBudget';
 
 import { BudgetCategoryAmount } from '@/interfaces/IBudgetCategoryAmount';
@@ -37,12 +38,29 @@ export default async function BudgetPage({ searchParams }: PageProps) {
   let budgetCategoryAmounts: BudgetCategoryAmount[] = [];
   let budgetRecurringIncome: BudgetRecurringIncome[] = [];
   let transactions: Transaction[] = [];
+  let budgetSelectOptions: BudgetSelectOption[] = [];
 
   if (user) {
-    budget = await getBudget(budgetId);
-    budgetCategoryAmounts = await getBudgetCategoryAmounts(budgetId);
-    budgetRecurringIncome = await getBudgetPageRecurringIncome(budgetId);
-    transactions = await getBudgetTransactions(budgetId);
+    // ALL AT ONCE METHOD
+    [
+      budget,
+      budgetCategoryAmounts,
+      budgetRecurringIncome,
+      transactions,
+      budgetSelectOptions,
+    ] = await Promise.all([
+      getBudget(budgetId),
+      getBudgetCategoryAmounts(budgetId),
+      getBudgetPageRecurringIncome(budgetId),
+      getBudgetTransactions(budgetId),
+      getBudgetSelectOptions(),
+  ]);
+    // ONE AFTER THE OTHER METHOD
+    // budget = await getBudget(budgetId);
+    // budgetCategoryAmounts = await getBudgetCategoryAmounts(budgetId);
+    // budgetRecurringIncome = await getBudgetPageRecurringIncome(budgetId);
+    // transactions = await getBudgetTransactions(budgetId);
+    // budgetSelectOptions = await getBudgetSelectOptions();
   }
 //console.log(transactions)
 
@@ -68,7 +86,9 @@ export default async function BudgetPage({ searchParams }: PageProps) {
               {budget && <p>{budget.budgetName}</p>}
 
               {/* Budget DDL */}
-              <BudgetSelect budgetId={budgetId} />
+              <div className="relative z-20 inline-block bg-[#f1f5f9] rounded-md px-2 py-1 border border-[#e2e8f0]">
+                <BudgetSelect budgetId={budgetId} options={budgetSelectOptions} />
+              </div>
 
       {/* <p>Logged in as: <strong>{user.email}</strong></p> */}
 

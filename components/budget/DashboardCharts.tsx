@@ -292,23 +292,6 @@ const budgetDataIncome = {
             </ResponsiveContainer>
           </div>
         </div>   
-        
-        {/* TailAdmin Premium Native Styled Dropdown */}
-        <div className="relative z-20 inline-block bg-[#f1f5f9] rounded-md px-2 py-1 border border-[#e2e8f0]">
-          <select
-            value={timeFilter}
-            onChange={(e) => setTimeFilter(e.target.value as FilterType)}
-            className="relative z-20 inline-flex text-sm font-medium bg-transparent text-[#1c2434] pr-8 pl-2 py-1.5 outline-hidden appearance-none cursor-pointer"
-          >
-            <option value="7days">Last 7 Days</option>
-            <option value="month">Last Month</option>
-            <option value="year">This Year</option>
-          </select>
-          {/* Custom Arrow Accent Icon */}
-          <span className="absolute top-1/2 right-4 z-10 -translate-y-1/2 text-xs pointer-events-none text-[#64748b]">
-            ▼
-          </span>
-        </div>
       </div>
 
       {/* MINE */}
