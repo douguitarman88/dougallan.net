@@ -2,7 +2,7 @@ import { createClient } from '@/utils/supabase/server';
 import { BudgetCategoryAmount } from '@/interfaces/IBudgetCategoryAmount';
 import { mapBudgetCategoryAmount } from '@/utils/mappers/budgetCategoryAmount';
 
-export async function getBudgetCategoryAmounts(budgetId: string) {
+export async function getBudgetCategoryAmounts(budgetId: number) {
 
     const supabase = await createClient();
     const { data: budgetCategoryAmountsData, error } = await supabase.rpc('getbudgetpage_budgetcatamounts', {

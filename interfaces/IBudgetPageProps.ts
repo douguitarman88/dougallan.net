@@ -1,4 +1,4 @@
 
 export interface IBudgetPageProps {
-  searchParams: Promise<{ filter?: string }>;
+  params: Promise<{ budgetId?: number[] }>;
 }

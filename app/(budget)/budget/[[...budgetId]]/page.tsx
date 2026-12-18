@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
-import { signOut } from '../../(login)/login/actions' //'../login/actions'
+//import { signOut } from '../../(login)/login/actions' //'../login/actions'
 import DashboardCharts from "@/components/budget/DashboardCharts";
 import SideBarTest from '@/components/budget/sidebar';
 
@@ -27,9 +27,10 @@ import { CategorySelectOption } from '@/interfaces/ICategory';
 import { CategorySelect } from '@/components/budget/CategorySelect';
 import { getCategorySelectOptions } from '@/data/queries/getCategorySelectOptions';
 
-export default async function BudgetPage({ searchParams }: IBudgetPageProps) {
-  const resolvedParams = await searchParams;
-  const budgetId = (resolvedParams.filter as SelectedValue) || '1';
+export default async function BudgetPage({ params }: IBudgetPageProps) {
+  const resolvedParams = await params;
+  //console.log("RESOLVED PARAMS:", resolvedParams);
+  const budgetId = (resolvedParams.budgetId?.[0] as SelectedValue) || 1;
   
   const supabase = await createClient();
   // 2. Fetch the user profile data securely on the backend
