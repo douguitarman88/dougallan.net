@@ -1,31 +1,39 @@
 'use client';
 
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import type { SelectedValue } from '@/interfaces/ISelectOption';
 import { ICategorySelectProps } from '@/interfaces/ICategorySelectProps';
 
 export function CategorySelect({
-  categoryId,
+  categoryId = 0,
   options = [],
+  onChange,
+  name = 'categoryId',
   className = '',
 }: ICategorySelectProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
 
-  const handleChange = (newFilter: SelectedValue) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('filter', newFilter);
-    
-    // Updates the URL (e.g., /budget?filter=month) and triggers server re-fetch
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  const [internalValue, setInternalValue] = useState(categoryId);
+
+  // Use parent-controlled value if onChange is provided; otherwise use internal state
+  const currentValue = onChange ? categoryId : internalValue;
+  
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newValue = Number(e.target.value);
+console.log('Cat ID', newValue)
+    if (onChange) {
+      onChange(newValue);
+    } 
+    else {
+      setInternalValue(newValue);
+    }
   };
 
   return (
     <>
     <select
-      value={categoryId}
-      onChange={(e) => handleChange(e.target.value as SelectedValue)}
+      name={name}
+      value={currentValue}
+      onChange={handleChange}
       className={`relative z-20 inline-flex text-sm font-medium bg-transparent text-[#1c2434] pr-8 pl-2 py-1.5 outline-hidden appearance-none cursor-pointer ${className}`}
     >
       {options.map((option) => (

@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 //import { signOut } from '../../(login)/login/actions' //'../login/actions'
 import DashboardCharts from "@/components/budget/DashboardCharts";
@@ -83,6 +83,9 @@ export default async function BudgetPage({ params }: IBudgetPageProps) {
   // if (error || !user) {
   //   redirect('/login')
   // }
+  if (!budget) {
+    notFound(); // Or return <p>Budget not found.</p>;
+  }
 
   return (
     <main className="flex-1 overflow-y-auto">
@@ -97,7 +100,7 @@ export default async function BudgetPage({ params }: IBudgetPageProps) {
               {/* Budget DDL */}
               <div className="relative z-20 inline-block bg-[#f1f5f9] rounded-md px-2 py-1 border border-[#e2e8f0]">
                 <BudgetSelect budgetId={budgetId} options={budgetSelectOptions} />
-                {/* <CategorySelect options={categorySelectOptions} /> */}
+                <CategorySelect options={categorySelectOptions} />
               </div>
 
       {/* <p>Logged in as: <strong>{user.email}</strong></p> */}
@@ -135,13 +138,9 @@ export default async function BudgetPage({ params }: IBudgetPageProps) {
         </div> */}
 
         {/* --- INJECT THE RECHARTS LAYOUT INTERACTIVITY HERE --- */}
-        {/* <SideBarTest /> */}
-        {budget ? (
+        {budget && (
           <DashboardCharts budget={budget} budgetCategoryAmounts={budgetCategoryAmounts} budgetRecurringIncome={budgetRecurringIncome} transactions={transactions} />
-        ) : (
-          <p>Loading budget...</p>
         )}
-
      </div>
   </main>
     // <main style={{ padding: '2rem' }}>
