@@ -7,7 +7,7 @@ import { CategorySelect } from '@/components/budget/CategorySelect';
 import { createTransactionAction, TransactionFormState } from '@/components/budget/forms/transaction/actions';
 
 interface AddTransactionFormProps {
-  budgetId: string;
+  budgetId: number;
   categoryOptions: CategorySelectOption[];
 }
 
