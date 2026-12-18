@@ -1,5 +1,6 @@
 'use client';
 
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import type { SelectedValue } from '@/interfaces/ISelectOption';
 import { IBudgetSelectProps } from '@/interfaces/IBudgetSelectProps';
@@ -9,12 +10,14 @@ export function BudgetSelect({
   options = [],
   className = '',
 }: IBudgetSelectProps) {
+  
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
   const handleChange = (selectedBudgetId: SelectedValue) => {        
-    // Updates the URL (e.g., /budget?filter=month) and triggers server re-fetch
-    router.push(selectedBudgetId ? `/budget/${selectedBudgetId}` : '/budget', { scroll: false });
-    //router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    startTransition(() => {
+      router.push(selectedBudgetId ? `/budget/${selectedBudgetId}` : '/budget', { scroll: false });
+    });
   };
 
   return (
@@ -34,6 +37,12 @@ export function BudgetSelect({
     <span className="absolute top-1/2 right-4 z-10 -translate-y-1/2 text-xs pointer-events-none text-[#64748b]">
       ▼
     </span>
+    {isPending && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/30 backdrop-blur-[1px]">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-white border-t-blue-600 shadow-md" />
+          <p className="mt-3 text-sm font-medium text-white">Loading budget...</p>
+        </div>
+      )}
     </>
   );
 }
