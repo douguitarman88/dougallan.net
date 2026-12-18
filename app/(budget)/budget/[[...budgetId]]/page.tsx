@@ -100,7 +100,7 @@ export default async function BudgetPage({ params }: IBudgetPageProps) {
               {/* Budget DDL */}
               <div className="relative z-20 inline-block bg-[#f1f5f9] rounded-md px-2 py-1 border border-[#e2e8f0]">
                 <BudgetSelect budgetId={budgetId} options={budgetSelectOptions} />
-                <CategorySelect options={categorySelectOptions} />
+                {/* <CategorySelect options={categorySelectOptions} /> */}
               </div>
 
       {/* <p>Logged in as: <strong>{user.email}</strong></p> */}

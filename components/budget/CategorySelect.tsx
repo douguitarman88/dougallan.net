@@ -49,3 +49,18 @@ console.log('Cat ID', newValue)
     </>
   );
 }
+
+// Info
+
+// How to Use It
+
+// • Quick testing in page.tsx: <CategorySelect options={categorySelectOptions} /> works right out of the box with no required props.
+// • Inside a controlled React form:tsx
+// <CategorySelect
+//   categoryId={selectedCategory}
+//   options={categorySelectOptions}
+//   onChange={(id) => setSelectedCategory(id)}
+// />
+// Use code with caution.
+// • Inside a Next.js Server Action <form>: Just pass name="categoryId" and formData.get("categoryId") will automatically receive the selected option's ID on submit.
+// Are you building your form with React state (useState), React Hook Form, or a Next.js Server Action (<form action={...}>)? I can tailor CategorySelect to match your exact form setup.
