@@ -20,12 +20,9 @@ import { getBudgetPageRecurringIncome } from '@/data/queries/getBudgetPageRecurr
 import { BudgetSelect } from '@/components/budget/BudgetSelect';
 import type { SelectedValue } from '@/interfaces/ISelectOption';
 
-interface PageProps {
-  searchParams: Promise<{ filter?: string }>;
-}
+import { IBudgetPageProps } from '@/interfaces/IBudgetPageProps';
 
-
-export default async function BudgetPage({ searchParams }: PageProps) {
+export default async function BudgetPage({ searchParams }: IBudgetPageProps) {
   const resolvedParams = await searchParams;
   const budgetId = (resolvedParams.filter as SelectedValue) || '1';
   
@@ -53,7 +50,7 @@ export default async function BudgetPage({ searchParams }: PageProps) {
       getBudgetCategoryAmounts(budgetId),
       getBudgetPageRecurringIncome(budgetId),
       getBudgetTransactions(budgetId),
-      getBudgetSelectOptions(),
+      getBudgetSelectOptions()
   ]);
     // ONE AFTER THE OTHER METHOD
     // budget = await getBudget(budgetId);
@@ -62,8 +59,6 @@ export default async function BudgetPage({ searchParams }: PageProps) {
     // transactions = await getBudgetTransactions(budgetId);
     // budgetSelectOptions = await getBudgetSelectOptions();
   }
-//console.log(transactions)
-
 
   const firstName = user?.user_metadata?.first_name || "Guest"
   // const supabase = await createClient()
