@@ -24,6 +24,7 @@ import { IBudgetPageProps } from '@/interfaces/IBudgetPageProps';
 
 // test
 import { CategorySelectOption } from '@/interfaces/ICategory';
+import { CategorySelect } from '@/components/budget/CategorySelect';
 import { getCategorySelectOptions } from '@/data/queries/getCategorySelectOptions';
 
 export default async function BudgetPage({ searchParams }: IBudgetPageProps) {
@@ -43,8 +44,8 @@ export default async function BudgetPage({ searchParams }: IBudgetPageProps) {
   // test
   let categorySelectOptions: CategorySelectOption[] = [];
 
-categorySelectOptions = await getCategorySelectOptions();
-console.log(categorySelectOptions)
+//categorySelectOptions = await getCategorySelectOptions();
+//console.log(categorySelectOptions)
 
   if (user) {
     // ALL AT ONCE METHOD
@@ -54,14 +55,14 @@ console.log(categorySelectOptions)
       budgetRecurringIncome,
       transactions,
       budgetSelectOptions,
-      //categorySelectOptions
+      categorySelectOptions
     ] = await Promise.all([
       getBudget(budgetId),
       getBudgetCategoryAmounts(budgetId),
       getBudgetPageRecurringIncome(budgetId),
       getBudgetTransactions(budgetId),
       getBudgetSelectOptions(),
-      //getCategorySelectOptions()
+      getCategorySelectOptions()
   ]);
     // ONE AFTER THE OTHER METHOD
     // budget = await getBudget(budgetId);
@@ -95,6 +96,7 @@ console.log(categorySelectOptions)
               {/* Budget DDL */}
               <div className="relative z-20 inline-block bg-[#f1f5f9] rounded-md px-2 py-1 border border-[#e2e8f0]">
                 <BudgetSelect budgetId={budgetId} options={budgetSelectOptions} />
+                {/* <CategorySelect options={categorySelectOptions} /> */}
               </div>
 
       {/* <p>Logged in as: <strong>{user.email}</strong></p> */}
