@@ -1,14 +1,25 @@
-// components/budget/AddTransactionForm.tsx
 "use client";
-
-import { useActionState, useEffect, useRef } from "react";
-import { CategorySelectOption } from '@/interfaces/ICategory';
-import { CategorySelect } from '@/components/budget/CategorySelect';
-import { createTransactionAction, TransactionFormState } from '@/components/budget/forms/transaction/actions';
+// The function in supabase is not adding the budget category amounts when adding a transaction.
+// Consider that there may be a way to eliminate that table.
+// Because really, the Daily Expense table are transactions summed up by category.
+// The planned amount column may need to come from Recurring.
+import { useActionState, useEffect, useRef, useState } from "react";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
+import Alert from "@mui/material/Alert";
+import InputAdornment from "@mui/material/InputAdornment";
+import { CategorySelectOption } from "@/interfaces/ICategory";
+import { CategorySelect } from "@/components/budget/CategorySelect";
+import {
+  createTransactionAction,
+  TransactionFormState,
+} from "@/components/budget/forms/transaction/actions";
 
 interface AddTransactionFormProps {
   budgetId: number;
   categoryOptions: CategorySelectOption[];
+  onSuccess?: () => void;
+  onCancel?: () => void;
 }
 
 const initialState: TransactionFormState = {};
@@ -16,6 +27,8 @@ const initialState: TransactionFormState = {};
 export function AddTransactionForm({
   budgetId,
   categoryOptions,
+  onSuccess,
+  onCancel,
 }: AddTransactionFormProps) {
   const [state, formAction, isPending] = useActionState(
     createTransactionAction,
@@ -23,83 +36,110 @@ export function AddTransactionForm({
   );
   const formRef = useRef<HTMLFormElement>(null);
 
-  // Reset form inputs when submission succeeds
+  // Formats local timezone date as YYYY-MM-DD (avoids UTC rollover)
+  const getLocalToday = () => new Date().toLocaleDateString("en-CA");
+  const [date, setDate] = useState(getLocalToday);
+
   useEffect(() => {
     if (state.success) {
       formRef.current?.reset();
+      setDate(getLocalToday()); // Reset date back to local today
+      onSuccess?.();
     }
-  }, [state.success]);
+  }, [state.success, onSuccess]);
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-4 rounded-lg border p-4">
-      <h2 className="text-lg font-semibold">Add Transaction</h2>
-
-      {/* Passes the active budgetId automatically */}
+    <form ref={formRef} action={formAction} className="flex flex-col gap-5">
       <input type="hidden" name="budgetId" value={budgetId} />
 
       <div>
-        <label className="mb-1 block text-sm font-medium">Category</label>
+        {/* <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+          Category
+        </label> */}
         <CategorySelect
           name="categoryId"
           options={categoryOptions}
-          className="w-full rounded border p-2"
+          // value={categoryId}
+          // onChange={setCategoryId}
         />
+        {/* <CategorySelect
+          name="categoryId"
+          options={categoryOptions}
+          className="w-full rounded border border-gray-300 p-2.5 text-sm"
+        /> */}
       </div>
 
-      <div>
-        <label className="mb-1 block text-sm font-medium">Description</label>
-        <input
-          type="text"
-          name="description"
-          required
-          placeholder="e.g., Grocery Store"
-          className="w-full rounded border p-2"
-        />
-      </div>
+      <TextField
+        name="description"
+        label="Description"
+        placeholder="e.g., Grocery Store"
+        required
+        autoFocus
+        fullWidth
+        size="small"
+      />
 
       <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="mb-1 block text-sm font-medium">Amount</label>
-          <input
-            type="number"
-            name="amount"
-            step="0.01"
-            required
-            placeholder="0.00"
-            className="w-full rounded border p-2"
-          />
-        </div>
+        <TextField
+          name="amount"
+          label="Amount"
+          type="number"
+          placeholder="0.00"
+          required
+          fullWidth
+          size="small"
+          slotProps={{
+            htmlInput: { step: "0.01", min: "0" },
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">$</InputAdornment>
+              ),
+            },
+          }}
+        />
 
-        <div>
-          <label className="mb-1 block text-sm font-medium">Date</label>
-          <input
-            type="date"
-            name="date"
-            required
-            defaultValue={new Date().toISOString().split("T")[0]}
-            className="w-full rounded border p-2"
-          />
-        </div>
+        <TextField
+          name="date"
+          label="Date"
+          type="date"
+          required
+          fullWidth
+          size="small"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          slotProps={{
+            inputLabel: { shrink: true },
+          }}
+        />
       </div>
 
       {state.error && (
-        <p className="text-sm text-red-600">{state.error}</p>
+        <Alert severity="error" variant="outlined">
+          {state.error}
+        </Alert>
       )}
 
-      {state.success && (
-        <p className="text-sm text-green-600">Transaction saved!</p>
-      )}
-
-      <button
-        type="submit"
-        disabled={isPending}
-        className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
-      >
-        {isPending ? "Saving..." : "Save Transaction"}
-      </button>
+      <div className="flex justify-end gap-2 border-t pt-4">
+        {onCancel && (
+          <Button
+            type="button"
+            variant="outlined"
+            color="inherit"
+            onClick={onCancel}
+            disabled={isPending}
+          >
+            Cancel
+          </Button>
+        )}
+        <Button type="submit" variant="contained" disabled={isPending}>
+          {isPending ? "Saving..." : "Save Transaction"}
+        </Button>
+      </div>
     </form>
   );
 }
+
+
 
 {/*
 I'd recommend using a Next.js Server Action (<form action={...}>) paired with React's useActionState. Since you already set up Supabase on the server and added name="categoryId" to CategorySelect, a Server Action lets you validate and insert the new record directly into Supabase without building an extra API route or managing lots of useState boilerplate.

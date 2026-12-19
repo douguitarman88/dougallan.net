@@ -16,6 +16,8 @@ const columns: GridColDef[] = [
       value == null ? "" : currencyFormatter.format(Number(value)) },
   { field: "actualAmount", headerName: "Actual Amount", width: 240, valueFormatter: (value) =>
       value == null ? "" : currencyFormatter.format(Number(value)) },
+  { field: "difference", headerName: "Difference", width: 240, valueFormatter: (value) =>
+      value == null ? "" : currencyFormatter.format(Number(value)) }
 ];
 
 export default function BudgetCategoryGrid({
@@ -31,6 +33,7 @@ export default function BudgetCategoryGrid({
         categoryName: item.categoryName,
         plannedAmount: item.plannedAmount,
         actualAmount: item.actualAmount,
+        difference: item.plannedAmount - item.actualAmount 
       }));
   }, [items, isRecurring]);
   

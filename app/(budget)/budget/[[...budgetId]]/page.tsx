@@ -27,7 +27,7 @@ import { IBudgetPageProps } from '@/interfaces/IBudgetPageProps';
 import { CategorySelectOption } from '@/interfaces/ICategory';
 import { CategorySelect } from '@/components/budget/CategorySelect';
 import { getCategorySelectOptions } from '@/data/queries/getCategorySelectOptions';
-import { AddTransactionForm } from '@/components/budget/forms/transaction/addTransaction';
+//import { AddTransactionDrawer } from '@/components/budget/forms/transaction/addTransactionDrawer';
 
 export default async function BudgetPage({ params }: IBudgetPageProps) {
   const resolvedParams = await params;
@@ -44,11 +44,7 @@ export default async function BudgetPage({ params }: IBudgetPageProps) {
   let budgetRecurringIncome: BudgetRecurringIncome[] = [];
   let transactions: Transaction[] = [];
   let budgetSelectOptions: BudgetSelectOption[] = [];
-  // test
   let categorySelectOptions: CategorySelectOption[] = [];
-
-//categorySelectOptions = await getCategorySelectOptions();
-//console.log(categorySelectOptions)
 
   if (user) {
     // ALL AT ONCE METHOD
@@ -140,10 +136,14 @@ export default async function BudgetPage({ params }: IBudgetPageProps) {
         </div> */}
 
         {/* TESTING FORM */}
-        <AddTransactionForm
+        {/* <AddTransactionForm
           budgetId={budgetId}
           categoryOptions={categorySelectOptions}
-        />
+        /> */}
+        {/* <AddTransactionDrawer
+          budgetId={budgetId}
+          categoryOptions={categorySelectOptions}
+        /> */}
 
         {/* --- INJECT THE RECHARTS LAYOUT INTERACTIVITY HERE --- */}
         {budget && (
@@ -153,6 +153,7 @@ export default async function BudgetPage({ params }: IBudgetPageProps) {
             budgetCategoryAmounts={budgetCategoryAmounts}
             budgetRecurringIncome={budgetRecurringIncome}
             transactions={transactions}
+            categorySelectOptions={categorySelectOptions}
           />
         )}
      </div>

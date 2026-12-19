@@ -21,6 +21,8 @@ import type { IDashboardChartsProps } from '@/interfaces/IDashboardChartsProps';
 import BudgetCategoryGrid from "./BudgetCategoryGrid";
 import { currencyFormatter, dateFormatter } from '@/utils/formatters/formatter';
 
+import { AddTransactionDrawer } from '@/components/budget/forms/transaction/addTransactionDrawer';
+
 const datasets = {
   "7days": {
     mainSales: [
@@ -91,7 +93,8 @@ export default function DashboardCharts({
   budget, 
   budgetCategoryAmounts, 
   budgetRecurringIncome,
-  transactions
+  transactions,
+  categorySelectOptions
 }: IDashboardChartsProps) {
 
   // Track selected dropdown period state
@@ -203,17 +206,17 @@ const columnsOtherInc: GridColDef[] = [
 const expensePlanned = budgetCategoryAmounts.reduce((sum, item) => sum + (item.plannedAmount || 0), 0);
 const expenseActual = budgetCategoryAmounts.reduce((sum, item) => sum + (item.actualAmount || 0), 0);
 const expenseOneTime = budgetCategoryAmounts.reduce((sum, item) => sum + (item.onetimeAmount || 0), 0);
-console.log('Expense Planned', expensePlanned)
-console.log('Expense Actual', expenseActual)
-console.log('Expense One Time', expenseOneTime)
-console.log(budgetCategoryAmounts)
+// console.log('Expense Planned', expensePlanned)
+// console.log('Expense Actual', expenseActual)
+// console.log('Expense One Time', expenseOneTime)
+//console.log(budgetCategoryAmounts)
 
 const incomePlanned = budgetRecurringIncome.reduce((sum, item) => sum + (item.plannedAmount || 0), 0);
 const incomeActual = budgetRecurringIncome.reduce((sum, item) => sum + (item.actualAmount || 0), 0);
 const incomeOneTime = budgetRecurringIncome.reduce((sum, item) => sum + (item.onetimeAmount || 0), 0);
-console.log('Income Planned', incomePlanned)
-console.log('Income Actual', incomeActual)
-console.log('Income One Time', incomeOneTime)
+// console.log('Income Planned', incomePlanned)
+// console.log('Income Actual', incomeActual)
+// console.log('Income One Time', incomeOneTime)
 //console.log(budgetRecurringIncome)
 
 const budgetData = {
@@ -387,6 +390,10 @@ const budgetDataIncome = {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* NEW TRANSACTIONS: Data Grid MUI */}
+        <AddTransactionDrawer
+                  budgetId={budget.budgetId}
+                  categoryOptions={categorySelectOptions}
+                />
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-12">
           <h2>Transactions</h2>
           <DataGrid rows={transactions} columns={columnsTransactions} />

@@ -1,0 +1,7 @@
+RecurrineExpenses and Recurring Income are already tables.
+
+These values should be entered seperately. NOT tied to a budget.
+
+When adding a new budget, grab the values from these tables for the the budgetCategoryAmounts table or some other method of tying these "recurring transactions" to the budget.
+
+Entered transactions then just make up your daily expenses and income (like Leanne weddings).

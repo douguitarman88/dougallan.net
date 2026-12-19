@@ -22,24 +22,33 @@ export async function createTransactionAction(
 
   const budgetId = formData.get("budgetId") as string;
   const categoryId = formData.get("categoryId") as string;
-  const description = (formData.get("description") as string)?.trim();
+  const transactiondescription = (formData.get("description") as string)?.trim();
   const amount = parseFloat(formData.get("amount") as string);
-  const date = formData.get("date") as string;
+  const transactiondate = formData.get("date") as string;
 
-  if (!categoryId || !description || isNaN(amount) || !date) {
+  if (!categoryId || !transactiondescription || isNaN(amount) || !transactiondate) {
     return { error: "Please fill out all required fields." };
   }
 
   // Adjust table and column names to match your Supabase schema
-  const { error } = await supabase.from("transactions").insert({
-    user_id: user.id,
-    budget_id: budgetId,
-    category_id: categoryId,
-    description,
-    amount,
-    date,
+  // This actually does an insert and it works
+  // const { error } = await supabase.from("transactions").insert({
+  //   createdby: user.id,
+  //   budgetid: budgetId,
+  //   categoryid: categoryId,
+  //   transactiondescription,
+  //   amount,
+  //   transactiondate,
+  // });
+  const { data: passed, error } = await supabase.rpc("addtransaction", {
+    p_budgetid: budgetId,
+    p_categoryid: categoryId,
+    p_transactiondescription: transactiondescription,
+    p_amount: amount,
+    p_transactiondate: transactiondate,
+    p_createdby: user.id,
   });
-
+  
   if (error) {
     return { error: error.message };
   }
@@ -48,5 +57,5 @@ export async function createTransactionAction(
   revalidatePath(`/budget/${budgetId}`);
   revalidatePath("/budget");
 
-  return { success: true };
+  return { success: passed };
 }
