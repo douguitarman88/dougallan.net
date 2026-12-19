@@ -41,10 +41,10 @@ export default function Sidebar() {
             {/* Map over data structure supplying nested items values optional array parameter */}
             {[
               { 
-                label: "Dashboard", 
+                label: "Finance", 
                 icon: "📊", 
                 subItems: [
-                  { label: "eCommerce", href: "/dashboard" },
+                  { label: "Add Recurring Expense", href: "/addrecurringexpense" },
                   { label: "Analytics", href: "#" },
                   { label: "Marketing", href: "#" },
                 ] 

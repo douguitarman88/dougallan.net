@@ -100,10 +100,11 @@ export default async function DashboardLayout({
             {/* Map over data structure supplying nested items values optional array parameter */}
             {[
               { 
-                label: "Dashboard", 
+                label: "Finance", 
                 icon: "📊", 
                 subItems: [
-                  { label: "eCommerce", href: "/dashboard" },
+                  { label: "Budget", href: "/budget" },
+                  { label: "Add Recurring Expense", href: "/budget/addrecurringexpense" },
                   { label: "Analytics", href: "#" },
                   { label: "Marketing", href: "#" },
                 ] 
