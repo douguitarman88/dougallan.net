@@ -1,40 +1,39 @@
 "use client";
-// The function in supabase is not adding the budget category amounts when adding a transaction.
-// Consider that there may be a way to eliminate that table.
-// Because really, the Daily Expense table are transactions summed up by category.
-// The planned amount column may need to come from Recurring.
+
 import { useActionState, useEffect, useRef, useState } from "react";
-import TextField from "@mui/material/TextField";
+import { TextField, MenuItem, Snackbar } from "@mui/material";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import InputAdornment from "@mui/material/InputAdornment";
 import { CategorySelectOption } from "@/interfaces/ICategory";
 import { CategorySelect } from "@/components/budget/CategorySelect";
 import {
-  createTransactionAction,
-  TransactionFormState,
-} from "@/components/budget/forms/transaction/actions";
+  CreateRecurringExpenseAction,
+  RecurringExpenseFormState,
+} from "@/components/budget/forms/recurring-expense/actions";
 
 interface AddRecurringExpenseFormProps {
-  //budgetId: number;
   categoryOptions: CategorySelectOption[];
   onSuccess?: () => void;
   onCancel?: () => void;
 }
 
-const initialState: TransactionFormState = {};
+const initialState: RecurringExpenseFormState = {};
 
 export function AddRecurringExpense({
-  //budgetId,
   categoryOptions,
   onSuccess,
   onCancel,
 }: AddRecurringExpenseFormProps) {
   const [state, formAction, isPending] = useActionState(
-    createTransactionAction,
+    CreateRecurringExpenseAction,
     initialState
   );
+
   const formRef = useRef<HTMLFormElement>(null);
+  const [isAutoPayment, setIsAutoPayment] = useState(false);
+  const [dayOfMonth, setDayOfMonth] = useState('');
+  const [toastOpen, setToastOpen] = useState(false);
 
   // Formats local timezone date as YYYY-MM-DD (avoids UTC rollover)
   const getLocalToday = () => new Date().toLocaleDateString("en-CA");
@@ -44,31 +43,34 @@ export function AddRecurringExpense({
     if (state.success) {
       formRef.current?.reset();
       setDate(getLocalToday()); // Reset date back to local today
+      setIsAutoPayment(false); // Reset select state on success
+      setDayOfMonth('');
+      setToastOpen(true); 
       onSuccess?.();
     }
   }, [state.success, onSuccess]);
 
+  const handleAutoPaymentChange = (value: string) => {
+    const autoPayEnabled = value === "yes";
+    setIsAutoPayment(autoPayEnabled);
+
+    // Clear the input immediately if switched back to "No"
+    if (!autoPayEnabled) {
+      setDayOfMonth("");
+    }
+  };
+
   return (
+    <>
     <form ref={formRef} action={formAction} className="flex flex-col gap-5">
-      
       <div>
-        {/* <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-          Category
-        </label> */}
         <CategorySelect
           name="categoryId"
           options={categoryOptions}
-          // value={categoryId}
-          // onChange={setCategoryId}
         />
-        {/* <CategorySelect
-          name="categoryId"
-          options={categoryOptions}
-          className="w-full rounded border border-gray-300 p-2.5 text-sm"
-        /> */}
       </div>
 
-      <TextField
+      {/* <TextField
         name="description"
         label="Description"
         placeholder="e.g., Grocery Store"
@@ -76,7 +78,10 @@ export function AddRecurringExpense({
         autoFocus
         fullWidth
         size="small"
-      />
+        slotProps={{
+          inputLabel: { shrink: true }
+        }}
+      /> */}
 
       <div className="grid grid-cols-2 gap-4">
         <TextField
@@ -97,7 +102,7 @@ export function AddRecurringExpense({
           }}
         />
 
-        <TextField
+        {/* <TextField
           name="date"
           label="Date"
           type="date"
@@ -108,6 +113,36 @@ export function AddRecurringExpense({
           onChange={(e) => setDate(e.target.value)}
           slotProps={{
             inputLabel: { shrink: true },
+          }}
+        /> */}
+
+        <TextField
+          select
+          label="Auto Payment?"
+          name="isAutoPayment"
+          fullWidth
+          size="small"
+          value={isAutoPayment ? "yes" : "no"}
+          onChange={(e) => handleAutoPaymentChange(e.target.value)}
+        >
+          <MenuItem value="yes">Yes</MenuItem>
+          <MenuItem value="no">No</MenuItem>
+        </TextField>
+
+        <TextField
+          name="dayOfMonth"
+          label="Day of Month"
+          type="number"
+          placeholder="15"
+          value={dayOfMonth}
+          onChange={(e) => setDayOfMonth(e.target.value)}
+          required={isAutoPayment}
+          disabled={!isAutoPayment}
+          fullWidth
+          size="small"
+          slotProps={{
+            inputLabel: { shrink: true },
+            htmlInput: { min: 1, max: 31 },
           }}
         />
       </div>
@@ -135,6 +170,22 @@ export function AddRecurringExpense({
         </Button>
       </div>
     </form>
+
+    <Snackbar
+        open={toastOpen}
+        autoHideDuration={4000}
+        onClose={() => setToastOpen(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+      >
+        <Alert
+          onClose={() => setToastOpen(false)}
+          severity="success"
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          Recurring expense saved!
+        </Alert>
+      </Snackbar>
+      </>
   );
 }
-

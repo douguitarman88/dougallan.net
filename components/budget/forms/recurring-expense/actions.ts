@@ -9,25 +9,40 @@ export interface RecurringExpenseFormState {
   success?: boolean;
 }
 
-export async function createTransactionAction(
+export async function CreateRecurringExpenseAction(
   prevState: RecurringExpenseFormState,
   formData: FormData
 ): Promise<RecurringExpenseFormState> {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { 
+    data: { user } 
+  } = await supabase.auth.getUser();
 
   if (!user) {
     return { error: "You must be logged in." };
   }
 
-  //const budgetId = formData.get("budgetId") as string;
   const categoryId = formData.get("categoryId") as string;
-  const description = (formData.get("description") as string)?.trim();
+  //const description = (formData.get("description") as string)?.trim();
   const amount = parseFloat(formData.get("amount") as string);
-  //const transactiondate = formData.get("date") as string;
+  const isAutoPayment = formData.get("isAutoPayment") === "yes";
 
-  if (!categoryId || !description || isNaN(amount)) {
+  const rawDayOfMonth = formData.get("dayOfMonth") as string;
+  const dayOfMonth = rawDayOfMonth ? parseInt(rawDayOfMonth, 10) : null;
+
+  // 1. Validate core required fields
+  if (!categoryId || isNaN(amount)) {
     return { error: "Please fill out all required fields." };
+  }
+
+  // 2. Enforce conditional requirement: Day of Month is required if Auto Payment is Yes
+  if (
+    isAutoPayment &&
+    (dayOfMonth === null || isNaN(dayOfMonth) || dayOfMonth < 1 || dayOfMonth > 31)
+  ) {
+    return {
+      error: "Please enter a valid day of the month (1–31) for auto payments.",
+    };
   }
 
   // Adjust table and column names to match your Supabase schema
@@ -40,12 +55,12 @@ export async function createTransactionAction(
   //   amount,
   //   transactiondate,
   // });
-  const { data: passed, error } = await supabase.rpc("addrecurringexpense", {
-    //p_budgetid: budgetId,
+  const { data: passed, error } = await supabase.rpc("insertrecurringexpense", {
     p_categoryid: categoryId,
-    p_transactiondescription: description,
+    //p_transactiondescription: description,
     p_amount: amount,
-    //p_transactiondate: transactiondate,
+    p_isautopayment: isAutoPayment,
+    p_dayofmonth: isAutoPayment ? dayOfMonth : null,
     p_createdby: user.id,
   });
   
@@ -55,7 +70,7 @@ export async function createTransactionAction(
 
   // Re-fetches page.tsx data so DashboardCharts updates immediately
 //   revalidatePath(`/budget/${budgetId}`);
-//   revalidatePath("/budget");
+   revalidatePath("/budget");
 
-  return { success: passed };
+  return { success: passed ?? true };
 }
