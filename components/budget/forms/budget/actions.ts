@@ -58,7 +58,7 @@ export async function CreateBudgetAction(
   const row = Array.isArray(data) ? data[0] : data;
   const newBudgetId =
     typeof row === "object" && row !== null
-      ? row.out_budgetid ?? row.out_budgetid
+      ? row.out_budget_id ?? row.out_budget_id
       : row;
 
   // If no ID was returned, treat it as a failure

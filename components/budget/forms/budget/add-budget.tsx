@@ -37,7 +37,7 @@ export function AddBudget({
   //const [dayOfMonth, setDayOfMonth] = useState('');
 
   // Formats local timezone date as YYYY-MM-DD (avoids UTC rollover)
-  const getLocalToday = () => new Date().toLocaleDateString("en-CA");
+  const getLocalToday = () => new Date().toLocaleDateString("en-US");
   const [date, setDate] = useState(getLocalToday);
 
   useEffect(() => {

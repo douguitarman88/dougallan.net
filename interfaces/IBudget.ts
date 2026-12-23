@@ -1,12 +1,12 @@
 export type BudgetRow = {
-  budgetid: number,
-  budgetname: string,
-  budgetmonthyear: number,
-  startbalance: number,
-  endbalance: number,
-  increaseinsavings: number,
-  decreaseinsavings: number, 
-  createdate: string
+  budget_id: number,
+  budget_name: string,
+  budget_month_year: number,
+  start_balance: number,
+  end_balance: number,
+  increase_in_savings: number,
+  decrease_in_savings: number, 
+  created_at: string
 }
 
 export interface Budget {
@@ -21,8 +21,8 @@ export interface Budget {
 }
 
 export type BudgetSelectOptionRow = {
-  budgetid: number,
-  budgetname: string
+  budget_id: number,
+  budget_name: string
 }
 
 export interface BudgetSelectOption {
