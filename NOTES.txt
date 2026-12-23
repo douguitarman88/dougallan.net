@@ -1,10 +1,100 @@
 RecurrineExpenses and Recurring Income are already tables.
+These values should be entered seperately. NOT tied to a budget. - DONE
 
-These values should be entered seperately. NOT tied to a budget.
-
-When adding a new budget, grab the values from these tables for the the budgetCategoryAmounts table or some other method of tying these "recurring transactions" to the budget.
-
-Entered transactions then just make up your daily expenses and income (like Leanne weddings).
+When adding a new budget, grab the values from these tables for the the budgetCategoryAmounts table or some other method of tying these "recurring transactions" to the budget. - DONE
 
 This application needs to be seperated into 2 apps. 1. My public site; and 2. the finance/budget app.
 
+NEW DESIGN PLANS
+
+/* CHANGE OF PLANS
+ instead of categoryamounts storing amounts with on/off flag, recurringincome and recurringexpense will store the amounts and
+ be the record that gets retired. But still active for history. - DONE
+
+ recurringincome and recurringexpense tables updated
+*/
+
+/* COMMANDS
+
+    ALTER TABLE recurringexpense
+    RENAME COLUMN expenseamount TO amount;
+
+    ALTER TABLE recurringincome
+    ADD COLUMN isretired boolean;
+
+    ALTER TABLE recurringexpense
+    ALTER COLUMN isretired SET DEFAULT false;
+
+    /*
+        This is the PostGres way...
+        UPDATE recurringexpense AS e
+        SET amount = c.amount
+        FROM categoryamounts AS c
+        WHERE e.categoryid = c.categoryid;
+
+        ... of doing this in SQL server
+        update e
+        set e.amount = c.amount
+        from recurringexpense e
+        inner join categoryamounts c
+        on e.categoryid = c.categoryid
+    */
+
+*/
+
+/* SCHEDULED JOB
+
+-- 1. Enable pg_cron (if not already enabled)
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+
+-- 2. Create a simple table to hold your test logs
+CREATE TABLE IF NOT EXISTS public.cron_test_logs (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  logged_at TIMESTAMPTZ DEFAULT NOW(),
+  message TEXT
+);
+
+-- 3. Schedule the job to run every minute (* * * * *)
+SELECT cron.schedule(
+  'minute-test-job',
+  '* * * * *',
+  $$
+    INSERT INTO public.cron_test_logs (message)
+    SELECT 'Heartbeat check - active connections: ' || count(*)::text
+    FROM transactions
+	WHERE budgetid = 1;
+  $$
+);
+
+-- Stop the test job and remove the test table:
+SELECT cron.unschedule('minute-test-job');
+--DROP TABLE IF EXISTS public.cron_test_logs;
+
+
+
+*/
+
+-- NEW
+/*
+- For paycheck based recurring income (Doug paycheck)
+-- categoryamounts table should hold the total of paychecks for the month. - not relevant anymore
+---	Month dates will be determined by the cte "month_bounds".
+WITH month_bounds AS (
+  SELECT 
+    date_trunc('month', CURRENT_DATE)::date AS first_day,
+    (date_trunc('month', CURRENT_DATE) + INTERVAL '1 month - 1 day')::date AS last_day
+),
+first_payday AS (
+  SELECT 
+    first_day + ((4 - EXTRACT(DOW FROM first_day)::int + 7) % 7) AS payday_1,
+    last_day
+  FROM month_bounds
+)
+
+SELECT 
+  payday::date                    -- transactiondate (each bi-weekly Thursday)
+FROM first_payday,
+LATERAL generate_series(payday_1, last_day, INTERVAL '14 days') AS payday;
+
+-- recurringincome table doesn't change except for possibly frenquencyid.
+*/
