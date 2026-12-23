@@ -4,18 +4,13 @@ import { useState } from "react";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import Button from "@mui/material/Button";
-import { CategorySelectOption } from "@/interfaces/ICategory";
 import { AddTransactionForm } from "./add-transaction";
-
-interface AddTransactionDrawerProps {
-  budgetId: number;
-  categoryOptions: CategorySelectOption[];
-}
+import { IAddTransactionDrawerProps } from '@/interfaces/IAddTransactionDrawerProps';
 
 export function AddTransactionDrawer({
   budgetId,
   categoryOptions,
-}: AddTransactionDrawerProps) {
+}: IAddTransactionDrawerProps) {
   const [open, setOpen] = useState(false);
 
   const handleSuccess = () => {

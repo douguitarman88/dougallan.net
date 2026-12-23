@@ -8,20 +8,13 @@ import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import InputAdornment from "@mui/material/InputAdornment";
-import { CategorySelectOption } from "@/interfaces/ICategory";
 import { CategorySelect } from "@/components/budget/CategorySelect";
 import {
   createTransactionAction,
   TransactionFormState,
 } from "@/components/budget/forms/transaction/actions";
 import { useToast } from "@/components/providers/toast-provider";
-
-interface AddTransactionFormProps {
-  budgetId: number;
-  categoryOptions: CategorySelectOption[];
-  onSuccess?: () => void;
-  onCancel?: () => void;
-}
+import { IAddTransactionFormProps } from '@/interfaces/IAddTransactionFormProps';
 
 const initialState: TransactionFormState = {};
 
@@ -30,7 +23,7 @@ export function AddTransactionForm({
   categoryOptions,
   onSuccess,
   onCancel,
-}: AddTransactionFormProps) {
+}: IAddTransactionFormProps) {
   const [state, formAction, isPending] = useActionState(
     createTransactionAction,
     initialState
@@ -46,7 +39,7 @@ export function AddTransactionForm({
     if (state.success && state.newTransactionId) {
       formRef.current?.reset();
       setDate(getLocalToday()); // Reset date back to local today
-      showToast("Recurring expense saved!", "success");
+      showToast("Transaction saved!", "success");
       onSuccess?.();
     } else if (state.error) {
       showToast(state.error, "error");
