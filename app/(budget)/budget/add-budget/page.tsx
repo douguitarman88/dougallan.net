@@ -1,9 +1,9 @@
 import { createClient } from "@/utils/supabase/server";
-import { AddRecurringExpenseForm } from '@/components/budget/forms/recurringexpense/addRecurringExpense';
+import { AddBudget } from '@/components/budget/forms/budget/add-budget';
 import { CategorySelectOption } from '@/interfaces/ICategory';
 import { getCategorySelectOptions } from '@/data/queries/getCategorySelectOptions';
 
-export default async function AddRecurringExpense() {
+export default async function Page() {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
@@ -16,14 +16,14 @@ export default async function AddRecurringExpense() {
     return (
         <div className="mx-auto max-w-lg py-8 px-4">
         <div className="mb-6">
-            <h1 className="text-2xl font-bold">Add Recurring Expense</h1>
+            <h1 className="text-2xl font-bold">Add New Budget</h1>
             <p className="text-sm text-gray-500">
             Set up a monthly bill or automatic expense.
             </p>
         </div>
 
         {user && (
-            <AddRecurringExpenseForm categoryOptions={categorySelectOptions ?? []} />
+            <AddBudget categoryOptions={categorySelectOptions ?? []} />
         )}
         </div>
     );

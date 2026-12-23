@@ -7,7 +7,7 @@ import Button from "@mui/material/Button";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
 import { CategorySelectOption } from "@/interfaces/ICategory";
-import { AddTransactionForm } from "./addTransaction";
+import { AddTransactionForm } from "./add-transaction";
 
 interface AddTransactionDrawerProps {
   budgetId: number;

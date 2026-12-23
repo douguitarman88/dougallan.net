@@ -104,7 +104,8 @@ export default async function DashboardLayout({
                 icon: "📊", 
                 subItems: [
                   { label: "Budget", href: "/budget" },
-                  { label: "Add Recurring Expense", href: "/budget/addrecurringexpense" },
+                  { label: "Add Recurring Expense", href: "/budget/add-recurring-expense" },
+                  { label: "Add New Budget", href: "/budget/add-budget" },
                   { label: "Analytics", href: "#" },
                   { label: "Marketing", href: "#" },
                 ] 

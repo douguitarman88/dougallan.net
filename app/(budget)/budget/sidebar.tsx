@@ -45,6 +45,7 @@ export default function Sidebar() {
                 icon: "📊", 
                 subItems: [
                   { label: "Add Recurring Expense", href: "/addrecurringexpense" },
+                  { label: "Add New Budget", href: "/addBudget" },
                   { label: "Analytics", href: "#" },
                   { label: "Marketing", href: "#" },
                 ] 

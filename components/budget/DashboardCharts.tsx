@@ -21,7 +21,7 @@ import type { IDashboardChartsProps } from '@/interfaces/IDashboardChartsProps';
 import BudgetCategoryGrid from "./BudgetCategoryGrid";
 import { currencyFormatter, dateFormatter } from '@/utils/formatters/formatter';
 
-import { AddTransactionDrawer } from '@/components/budget/forms/transaction/addTransactionDrawer';
+import { AddTransactionDrawer } from '@/components/budget/forms/transaction/add-transaction-drawer';
 
 const datasets = {
   "7days": {

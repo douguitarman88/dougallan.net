@@ -24,7 +24,7 @@ interface AddRecurringExpenseFormProps {
 
 const initialState: TransactionFormState = {};
 
-export function AddRecurringExpenseForm({
+export function AddRecurringExpense({
   //budgetId,
   categoryOptions,
   onSuccess,
