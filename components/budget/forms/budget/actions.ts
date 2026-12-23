@@ -1,32 +1,35 @@
 // app/(budget)/budget/actions.ts
 "use server";
 
-import { revalidatePath } from "next/cache";
+//import { revalidatePath } from "next/cache";
 import { createClient } from "@/utils/supabase/server"; // adjust to your Supabase server path
 
-export interface NewBudgetFormState {
+export interface BudgetFormState {
   error?: string;
   success?: boolean;
+  newBudgetId?: string | number;
 }
 
-export async function addBudgetAction(
-  prevState: NewBudgetFormState,
+export async function CreateBudgetAction(
+  prevState: BudgetFormState,
   formData: FormData
-): Promise<NewBudgetFormState> {
+): Promise<BudgetFormState> {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { 
+    data: { user } 
+  } = await supabase.auth.getUser();
 
   if (!user) {
     return { error: "You must be logged in." };
   }
 
-  //const budgetId = formData.get("budgetId") as string;
-  const categoryId = formData.get("categoryId") as string;
-  const description = (formData.get("description") as string)?.trim();
-  const amount = parseFloat(formData.get("amount") as string);
-  //const transactiondate = formData.get("date") as string;
+  //const categoryId = formData.get("categoryId") as string;
+  const budgetName = (formData.get("budgetName") as string)?.trim();
+  const budgetMonthYear = formData.get("budgetMonthYear") as string;
+  const startBalance = parseFloat(formData.get("startBalance") as string);
 
-  if (!categoryId || !description || isNaN(amount)) {
+  // 1. Validate core required fields
+  if (!budgetName || !budgetMonthYear || isNaN(startBalance)) {
     return { error: "Please fill out all required fields." };
   }
 
@@ -40,12 +43,10 @@ export async function addBudgetAction(
   //   amount,
   //   transactiondate,
   // });
-  const { data: passed, error } = await supabase.rpc("addrecurringexpense", {
-    //p_budgetid: budgetId,
-    p_categoryid: categoryId,
-    p_transactiondescription: description,
-    p_amount: amount,
-    //p_transactiondate: transactiondate,
+  const { data, error } = await supabase.rpc("insertbudgetnew", {
+    p_budgetname: budgetName,
+    p_budgetmonthyear: budgetMonthYear,
+    p_startbalance: startBalance,
     p_createdby: user.id,
   });
   
@@ -53,9 +54,24 @@ export async function addBudgetAction(
     return { error: error.message };
   }
 
+  // Extract out_expenseId whether Supabase returns a scalar or an object/array
+  const row = Array.isArray(data) ? data[0] : data;
+  const newBudgetId =
+    typeof row === "object" && row !== null
+      ? row.out_budgetid ?? row.out_budgetid
+      : row;
+
+  // If no ID was returned, treat it as a failure
+  if (!newBudgetId) {
+    return {
+      success: false,
+      error: "Failed to save recurring expense. No ID was returned.",
+    };
+  }
+
   // Re-fetches page.tsx data so DashboardCharts updates immediately
 //   revalidatePath(`/budget/${budgetId}`);
-//   revalidatePath("/budget");
+   //revalidatePath("/budget");
 
-  return { success: passed };
+  return { success: true, newBudgetId };
 }

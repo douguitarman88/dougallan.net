@@ -23,7 +23,7 @@ export default async function Page() {
         </div>
 
         {user && (
-            <AddBudget categoryOptions={categorySelectOptions ?? []} />
+            <AddBudget />
         )}
         </div>
     );
