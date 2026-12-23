@@ -7,6 +7,7 @@ import { createClient } from "@/utils/supabase/server"; // adjust to your Supaba
 export interface TransactionFormState {
   error?: string;
   success?: boolean;
+  newTransactionId?: string | number;
 }
 
 export async function createTransactionAction(
@@ -40,7 +41,7 @@ export async function createTransactionAction(
   //   amount,
   //   transactiondate,
   // });
-  const { data: passed, error } = await supabase.rpc("addtransaction", {
+  const { data, error } = await supabase.rpc("addtransaction", {
     p_budgetid: budgetId,
     p_categoryid: categoryId,
     p_transactiondescription: transactiondescription,
@@ -53,9 +54,24 @@ export async function createTransactionAction(
     return { error: error.message };
   }
 
+  // Extract out_expenseId whether Supabase returns a scalar or an object/array
+  const row = Array.isArray(data) ? data[0] : data;
+  const newTransactionId =
+    typeof row === "object" && row !== null
+      ? row.out_expenseid ?? row.out_expenseId
+      : row;
+
+  // If no ID was returned, treat it as a failure
+  if (!newTransactionId) {
+    return {
+      success: false,
+      error: "Failed to save transaction. No ID was returned.",
+    };
+  }
+
   // Re-fetches page.tsx data so DashboardCharts updates immediately
   revalidatePath(`/budget/${budgetId}`);
   revalidatePath("/budget");
 
-  return { success: passed };
+  return { success: true, newTransactionId };
 }

@@ -4,8 +4,6 @@ import { useState } from "react";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import Button from "@mui/material/Button";
-import Snackbar from "@mui/material/Snackbar";
-import Alert from "@mui/material/Alert";
 import { CategorySelectOption } from "@/interfaces/ICategory";
 import { AddTransactionForm } from "./add-transaction";
 
@@ -19,11 +17,9 @@ export function AddTransactionDrawer({
   categoryOptions,
 }: AddTransactionDrawerProps) {
   const [open, setOpen] = useState(false);
-  const [toastOpen, setToastOpen] = useState(false);
 
   const handleSuccess = () => {
     setOpen(false);
-    setToastOpen(true);
   };
 
   return (
@@ -73,23 +69,6 @@ export function AddTransactionDrawer({
           onCancel={() => setOpen(false)}
         />
       </Drawer>
-
-      {/* Success Toast Notification */}
-      <Snackbar
-        open={toastOpen}
-        autoHideDuration={4000}
-        onClose={() => setToastOpen(false)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-      >
-        <Alert
-          onClose={() => setToastOpen(false)}
-          severity="success"
-          variant="filled"
-          sx={{ width: "100%" }}
-        >
-          Transaction saved!
-        </Alert>
-      </Snackbar>
     </>
   );
 }
