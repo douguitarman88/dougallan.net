@@ -1,12 +1,13 @@
 // app/(budget)/budget/actions.ts
 "use server";
 
-import { revalidatePath } from "next/cache";
+//import { revalidatePath } from "next/cache";
 import { createClient } from "@/utils/supabase/server"; // adjust to your Supabase server path
 
 export interface RecurringExpenseFormState {
   error?: string;
   success?: boolean;
+  newRecurringExpenseId?: string | number;
 }
 
 export async function CreateRecurringExpenseAction(
@@ -26,7 +27,6 @@ export async function CreateRecurringExpenseAction(
   //const description = (formData.get("description") as string)?.trim();
   const amount = parseFloat(formData.get("amount") as string);
   const isAutoPayment = formData.get("isAutoPayment") === "yes";
-
   const rawDayOfMonth = formData.get("dayOfMonth") as string;
   const dayOfMonth = rawDayOfMonth ? parseInt(rawDayOfMonth, 10) : null;
 
@@ -55,7 +55,7 @@ export async function CreateRecurringExpenseAction(
   //   amount,
   //   transactiondate,
   // });
-  const { data: passed, error } = await supabase.rpc("insertrecurringexpense", {
+  const { data, error } = await supabase.rpc("insertrecurringexpense", {
     p_categoryid: categoryId,
     //p_transactiondescription: description,
     p_amount: amount,
@@ -68,9 +68,24 @@ export async function CreateRecurringExpenseAction(
     return { error: error.message };
   }
 
+  // Extract out_expenseId whether Supabase returns a scalar or an object/array
+  const row = Array.isArray(data) ? data[0] : data;
+  const newRecurringExpenseId =
+    typeof row === "object" && row !== null
+      ? row.out_expenseid ?? row.out_expenseId
+      : row;
+
+  // If no ID was returned, treat it as a failure
+  if (!newRecurringExpenseId) {
+    return {
+      success: false,
+      error: "Failed to save recurring expense. No ID was returned.",
+    };
+  }
+
   // Re-fetches page.tsx data so DashboardCharts updates immediately
 //   revalidatePath(`/budget/${budgetId}`);
-   revalidatePath("/budget");
+   //revalidatePath("/budget");
 
-  return { success: passed ?? true };
+  return { success: true, newRecurringExpenseId };
 }

@@ -8,7 +8,8 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { signOut } from '../../(login)/login/actions' //'../login/actions';
 import Sidebar from '../../../components/budget/sidebar';
-import Script from 'next/script'
+import Script from 'next/script';
+import { ToastProvider } from "@/components/providers/toast-provider";
 
 export default async function DashboardLayout({
   children,
@@ -234,7 +235,9 @@ export default async function DashboardLayout({
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-10">
           <div className="mx-auto">
             {/* max-w-270 */}
-            {children}
+            <ToastProvider>
+                {children}
+            </ToastProvider>            
           </div>
         </main>
 

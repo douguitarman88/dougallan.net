@@ -11,6 +11,7 @@ import {
   CreateRecurringExpenseAction,
   RecurringExpenseFormState,
 } from "@/components/budget/forms/recurring-expense/actions";
+import { useToast } from "@/components/providers/toast-provider";
 
 interface AddRecurringExpenseFormProps {
   categoryOptions: CategorySelectOption[];
@@ -30,25 +31,26 @@ export function AddRecurringExpense({
     initialState
   );
 
+  const { showToast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const [isAutoPayment, setIsAutoPayment] = useState(false);
   const [dayOfMonth, setDayOfMonth] = useState('');
-  const [toastOpen, setToastOpen] = useState(false);
 
   // Formats local timezone date as YYYY-MM-DD (avoids UTC rollover)
   const getLocalToday = () => new Date().toLocaleDateString("en-CA");
   const [date, setDate] = useState(getLocalToday);
 
   useEffect(() => {
-    if (state.success) {
+    if (state.success && state.newRecurringExpenseId) {
       formRef.current?.reset();
-      setDate(getLocalToday()); // Reset date back to local today
-      setIsAutoPayment(false); // Reset select state on success
-      setDayOfMonth('');
-      setToastOpen(true); 
+      setIsAutoPayment(false);
+      setDayOfMonth("");
+      showToast("Recurring expense saved!", "success");
       onSuccess?.();
+    } else if (state.error) {
+      showToast(state.error, "error");
     }
-  }, [state.success, onSuccess]);
+  }, [state, onSuccess, showToast]);
 
   const handleAutoPaymentChange = (value: string) => {
     const autoPayEnabled = value === "yes";
@@ -170,22 +172,6 @@ export function AddRecurringExpense({
         </Button>
       </div>
     </form>
-
-    <Snackbar
-        open={toastOpen}
-        autoHideDuration={4000}
-        onClose={() => setToastOpen(false)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-      >
-        <Alert
-          onClose={() => setToastOpen(false)}
-          severity="success"
-          variant="filled"
-          sx={{ width: "100%" }}
-        >
-          Recurring expense saved!
-        </Alert>
-      </Snackbar>
-      </>
+    </>
   );
 }
