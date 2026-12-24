@@ -1,14 +1,14 @@
 export type BudgetCategoryAmountRow = {
-  categoryid: number, 
+  category_id: number, 
   id: number,
-  categoryname: string,
-  plannedamount: number, 
-  actualamount: number,
-  onetimeamount: number, 
-  expensesdifference: number,
-  isrecurring: boolean,
-  recurringexpenseid: number,
-  recurringincomeid: number
+  category_name: string,
+  planned_amount: number, 
+  actual_amount: number,
+  one_time_amount: number, 
+  expenses_difference: number,
+  is_recurring: boolean,
+  recurring_expense_id: number,
+  recurring_income_id: number
 };
 
 export interface BudgetCategoryAmount {

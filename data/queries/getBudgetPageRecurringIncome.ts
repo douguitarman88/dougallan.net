@@ -14,6 +14,6 @@ export async function getBudgetPageRecurringIncome(budgetId: number) {
     if (error) throw error;
     
     budgetRecurringIncome = (budgetRecurringIncomeData ?? []).map(mapBudgetRecurringIncome);
-
+    
     return budgetRecurringIncome;
 }

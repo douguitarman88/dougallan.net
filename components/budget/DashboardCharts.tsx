@@ -241,7 +241,7 @@ const budgetDataIncome = {
 
   // Bind active dynamic data based on current state hook
   const activeData = datasets[timeFilter];
-//console.log(transactions)
+console.log(budgetCategoryAmounts)
   return (
     <div className="space-y-6">
       
@@ -343,7 +343,7 @@ const budgetDataIncome = {
           <BudgetCategoryGrid items={budgetCategoryAmounts} isRecurring={true} /> {/* Recurring Expenses */}
         </div>
         <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
-          <h2>Daily Expense</h2>
+          <h2>Daily Expense (Totals of everyday expenses)</h2>
           {/* <DataGrid rows={rowsDailyExp} columns={columnsDailyExp} /> */}
           <BudgetCategoryGrid items={budgetCategoryAmounts} isRecurring={false} /> {/* Daily Expenses */}
         </div>
