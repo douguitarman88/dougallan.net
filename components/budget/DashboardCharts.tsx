@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BarChart,
   Bar,
@@ -12,516 +12,528 @@ import {
   ResponsiveContainer,
   PieChart,
   Pie,
-  Cell
+  Cell,
 } from "recharts";
-import { DataGrid, type GridColDef } from '@mui/x-data-grid';
-import { RecurringExpense } from '@/interfaces/IRecurringExpense';
-import { RecurringIncome } from '@/interfaces/IRecurringIncome';
-import type { IDashboardChartsProps } from '@/interfaces/IDashboardChartsProps';
+import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import type { IDashboardChartsProps } from "@/interfaces/IDashboardChartsProps";
 import BudgetCategoryGrid from "./BudgetCategoryGrid";
-import { currencyFormatter, dateFormatter } from '@/utils/formatters/formatter';
-
-import { AddTransactionDrawer } from '@/components/budget/forms/transaction/add-transaction-drawer';
-
-const datasets = {
-  "7days": {
-    mainSales: [
-      { name: "Mon", revenue: 1200, profit: 800 },
-      { name: "Tue", revenue: 900, profit: 400 },
-      { name: "Wed", revenue: 1600, profit: 1100 },
-      { name: "Thu", revenue: 2100, profit: 1500 },
-      { name: "Fri", revenue: 1800, profit: 1200 },
-      { name: "Sat", revenue: 2400, profit: 1900 },
-      { name: "Sun", revenue: 3100, profit: 2400 },
-    ],
-    traffic: [
-      { name: "Desktop", value: 120 },
-      { name: "Mobile", value: 290 },
-      { name: "Tablet", value: 40 },
-    ],
-    categories: [
-      { name: "Electronics", value: 150 },
-      { name: "Clothing", value: 250 },
-      { name: "Appliances", value: 80 },
-      { name: "Accessories", value: 120 },
-    ]
-  },
-  "month": {
-    mainSales: [
-      { name: "Week 1", revenue: 6200, profit: 3400 },
-      { name: "Week 2", revenue: 7800, profit: 4100 },
-      { name: "Week 3", revenue: 9100, profit: 5800 },
-      { name: "Week 4", revenue: 11200, profit: 7200 },
-    ],
-    traffic: [
-      { name: "Desktop", value: 850 },
-      { name: "Mobile", value: 1420 },
-      { name: "Tablet", value: 210 },
-    ],
-    categories: [
-      { name: "Electronics", value: 900 },
-      { name: "Clothing", value: 1200 },
-      { name: "Appliances", value: 450 },
-      { name: "Accessories", value: 600 },
-    ]
-  },
-  "year": {
-    mainSales: [
-      { name: "Q1", revenue: 34000, profit: 18900 },
-      { name: "Q2", revenue: 45000, profit: 22100 },
-      { name: "Q3", revenue: 52000, profit: 31000 },
-      { name: "Q4", revenue: 68000, profit: 43000 },
-    ],
-    traffic: [
-      { name: "Desktop", value: 5400 },
-      { name: "Mobile", value: 8900 },
-      { name: "Tablet", value: 1200 },
-    ],
-    categories: [
-      { name: "Electronics", value: 6200 },
-      { name: "Clothing", value: 4100 },
-      { name: "Appliances", value: 2900 },
-      { name: "Accessories", value: 1800 },
-    ]
-  }
-};
+import { currencyFormatter, dateFormatter } from "@/utils/formatters/formatter";
+import { AddTransactionDrawer } from "@/components/budget/forms/transaction/add-transaction-drawer";
 
 const COLORS = ["#3c50e0", "#80caee", "#f2994a", "#1c2434"];
-type FilterType = "7days" | "month" | "year";
+const TX_MOBILE_PAGE_SIZE = 5;
 
-export default function DashboardCharts({ 
-  budget, 
-  budgetCategoryAmounts, 
+function useIsDesktop(minWidth = 768) {
+  const [isDesktop, setIsDesktop] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia(`(min-width: ${minWidth}px)`);
+    setIsDesktop(media.matches);
+    const listener = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    media.addEventListener("change", listener);
+    return () => media.removeEventListener("change", listener);
+  }, [minWidth]);
+
+  return isDesktop;
+}
+
+export default function DashboardCharts({
+  budget,
+  budgetCategoryAmounts,
   budgetRecurringIncome,
   transactions,
-  categorySelectOptions
+  categorySelectOptions,
 }: IDashboardChartsProps) {
+  const isDesktop = useIsDesktop(768);
+  const [txMobilePage, setTxMobilePage] = useState(0);
 
-  // Track selected dropdown period state
-  const [timeFilter, setTimeFilter] = useState<FilterType>("month");
+  // Reset mobile page to 0 if transactions list shrinks
+  useEffect(() => {
+    setTxMobilePage(0);
+  }, [transactions.length]);
 
-const rowsRecurringExp: RecurringExpense[] = [];
-const rowsDailyExp: RecurringExpense[] = [];
-const rowsRecurringInc: RecurringIncome[] = [];
-const rowsOtherInc: RecurringIncome[] = [];
+  const totalTxMobilePages = Math.ceil(
+    transactions.length / TX_MOBILE_PAGE_SIZE
+  );
 
-const columnsTransactions: GridColDef[] = [
-  //{ field: 'transactionId', headerName: 'id', visible: false },
-  { field: 'transactionDate', headerName: 'Transaction Date', width: 240, valueGetter: (value) => (value ? new Date(value) : null),
-    valueFormatter: (value: Date | null) =>
-      value == null ? '' : dateFormatter.format(value) },
-  { field: 'amount', headerName: 'Amount', width: 240, valueFormatter: (value: number | null) =>
-      value == null ? '' : currencyFormatter.format(value) },
-  { field: 'transactionDescription', headerName: 'Description', width: 240 },
-  { field: 'categoryName', headerName: 'Category', width: 240 },
-  { field: 'isRecurring', headerName: 'Is Recurring' }
-];
+  const paginatedMobileTransactions = useMemo(() => {
+    const start = txMobilePage * TX_MOBILE_PAGE_SIZE;
+    return transactions.slice(start, start + TX_MOBILE_PAGE_SIZE);
+  }, [transactions, txMobilePage]);
 
-// Recurring Expenses
-for (const bca of budgetCategoryAmounts) {
+  // Totals for KPI Row & Charts
+  const expensePlanned = budgetCategoryAmounts.reduce(
+    (sum, item) => sum + (item.plannedAmount || 0),
+    0
+  );
+  const expenseActual = budgetCategoryAmounts.reduce(
+    (sum, item) => sum + (item.actualAmount || 0),
+    0
+  );
+  const expenseOneTime = budgetCategoryAmounts.reduce(
+    (sum, item) => sum + (item.onetimeAmount || 0),
+    0
+  );
 
-  if (bca.isRecurring === true) {
-    rowsRecurringExp.push({
-      recurringExpenseId: bca.categoryId,
-      categoryName: bca.categoryName,
-      plannedAmount: bca.plannedAmount,
-      actualAmount: bca.actualAmount
-    });
-  }
-}
+  const incomePlanned = budgetRecurringIncome.reduce(
+    (sum, item) => sum + (item.plannedAmount || 0),
+    0
+  );
+  const incomeActual = budgetRecurringIncome.reduce(
+    (sum, item) => sum + (item.actualAmount || 0),
+    0
+  );
+  const incomeOneTime = budgetRecurringIncome.reduce(
+    (sum, item) => sum + (item.onetimeAmount || 0),
+    0
+  );
 
-const columnsRecurringExp: GridColDef[] = [
-  //{ field: 'id', headerName: 'id', width: 180 },
-  { field: 'categoryName', headerName: 'Category', width: 240 },
-  { field: 'plannedAmount', headerName: 'Amount', width: 240 },
-  { field: 'actualAmount', headerName: 'Amount', width: 240 }
-];
-// END: Recurring Expenses
+  const startBalance = Number(budget?.startBalance || 0);
+  const endBalance = Number(budget?.endBalance || 0);
+  const netDifference = endBalance - startBalance;
 
-// Daily Expenses
-for (const bca of budgetCategoryAmounts) {
+  // Chart Datasets
+  const budgetData = [
+    {
+      name: "Current Period",
+      startBalance,
+      endBalance,
+      difference: Number(budget?.startBalance) - Number(budget?.endBalance),
+    },
+  ];
 
-  if (bca.isRecurring === false) {
-    rowsDailyExp.push({
-      recurringExpenseId: bca.categoryId, // this needs to be fixed
-      categoryName: bca.categoryName,
-      plannedAmount: bca.plannedAmount,
-      actualAmount: bca.actualAmount
-    });
-  }
-}
+  const budgetDataExpenses = [
+    { name: "Expense Planned", value: expensePlanned },
+    { name: "Expense Actual", value: expenseActual },
+    { name: "Expense One Time", value: expenseOneTime },
+  ];
 
-const columnsDailyExp: GridColDef[] = [
-  //{ field: 'id', headerName: 'id', width: 180 },
-  { field: 'categoryname', headerName: 'Category', width: 240 },
-  { field: 'plannedamount', headerName: 'Amount', width: 240 },
-  { field: 'actualamount', headerName: 'Amount', width: 240 }
-];
-// END: Daily Expenses
+  const budgetDataIncome = [
+    { name: "Income Planned", value: incomePlanned },
+    { name: "Income Actual", value: incomeActual },
+    { name: "Income One Time", value: incomeOneTime },
+  ];
 
-// Recurring Income
-for (const bca of budgetRecurringIncome) {
+  const columnsTransactions: GridColDef[] = [
+    {
+      field: "transactionDate",
+      headerName: "Date",
+      minWidth: 130,
+      flex: 0.8,
+      valueGetter: (value) => (value ? new Date(value) : null),
+      valueFormatter: (value: Date | null) =>
+        value == null ? "" : dateFormatter.format(value),
+    },
+    {
+      field: "transactionDescription",
+      headerName: "Description",
+      minWidth: 180,
+      flex: 1.5,
+    },
+    {
+      field: "categoryName",
+      headerName: "Category",
+      minWidth: 140,
+      flex: 1,
+    },
+    {
+      field: "amount",
+      headerName: "Amount",
+      minWidth: 120,
+      flex: 0.8,
+      valueFormatter: (value: number | null) =>
+        value == null ? "" : currencyFormatter.format(value),
+    },
+    {
+      field: "isRecurring",
+      headerName: "Recurring",
+      minWidth: 100,
+      flex: 0.6,
+      valueFormatter: (value: boolean) => (value ? "Yes" : "No"),
+    },
+  ];
 
-  if (bca.isRecurring === true) {
-    rowsRecurringInc.push({
-      id: bca.categoryId,
-      categoryName: bca.categoryName,
-      plannedAmount: bca.plannedAmount,
-      actualAmount: bca.actualAmount
-    });
-  }
-}
-
-const columnsRecurringInc: GridColDef[] = [
-  //{ field: 'id', headerName: 'id', width: 180 },
-  { field: 'categoryname', headerName: 'Category', width: 240 },
-  { field: 'plannedamount', headerName: 'Amount', width: 240 },
-  { field: 'actualamount', headerName: 'Amount', width: 240 }
-];
-// END: Recurring Income
-
-// Other Income
-for (const bca of budgetRecurringIncome) {
-
-  if (bca.isRecurring === false) {
-    rowsOtherInc.push({
-      id: bca.categoryId,
-      categoryName: bca.categoryName,
-      plannedAmount: bca.plannedAmount,
-      actualAmount: bca.actualAmount
-    });
-  }
-}
-
-const columnsOtherInc: GridColDef[] = [
-  // { field: 'id', headerName: 'id', width: 180 },
-  { field: 'categoryname', headerName: 'Category', width: 240 },
-  { field: 'plannedamount', headerName: 'Amount', width: 240 },
-  { field: 'actualamount', headerName: 'Amount', width: 240 }
-];
-// END: Other Income
-
-// END NEW
-
-const expensePlanned = budgetCategoryAmounts.reduce((sum, item) => sum + (item.plannedAmount || 0), 0);
-const expenseActual = budgetCategoryAmounts.reduce((sum, item) => sum + (item.actualAmount || 0), 0);
-const expenseOneTime = budgetCategoryAmounts.reduce((sum, item) => sum + (item.onetimeAmount || 0), 0);
-// console.log('Expense Planned', expensePlanned)
-// console.log('Expense Actual', expenseActual)
-// console.log('Expense One Time', expenseOneTime)
-//console.log(budgetCategoryAmounts)
-
-const incomePlanned = budgetRecurringIncome.reduce((sum, item) => sum + (item.plannedAmount || 0), 0);
-const incomeActual = budgetRecurringIncome.reduce((sum, item) => sum + (item.actualAmount || 0), 0);
-const incomeOneTime = budgetRecurringIncome.reduce((sum, item) => sum + (item.onetimeAmount || 0), 0);
-// console.log('Income Planned', incomePlanned)
-// console.log('Income Actual', incomeActual)
-// console.log('Income One Time', incomeOneTime)
-//console.log(budgetRecurringIncome)
-
-const budgetData = {
-  mainSales: [
-      { name: "", startBalance: budget?.startBalance, endBalance: budget?.endBalance, difference: (Number(budget?.startBalance) - Number(budget?.endBalance)) }
-    ]
-};
-const budgetDataExpenses = {
-  expenses: [
-    { name: "Expense Planned", value: budgetCategoryAmounts?.reduce((sum, item) => sum + (item.plannedAmount || 0), 0) },
-    { name: "Expense Actual", value: budgetCategoryAmounts?.reduce((sum, item) => sum + (item.actualAmount || 0), 0) },
-    { name: "Expense One Time", value: budgetCategoryAmounts?.reduce((sum, item) => sum + (item.onetimeAmount || 0), 0) }
-    ]
-}
-const budgetDataIncome = {
-  income: [
-    { name: "Income Planned", value: budgetRecurringIncome?.reduce((sum, item) => sum + (item.plannedAmount || 0), 0) },
-    { name: "Income Actual", value: budgetRecurringIncome?.reduce((sum, item) => sum + (item.actualAmount || 0), 0) },
-    { name: "Income One Time", value: budgetRecurringIncome?.reduce((sum, item) => sum + (item.onetimeAmount || 0), 0) }
-    ]
-}
-
-  // Bind active dynamic data based on current state hook
-  const activeData = datasets[timeFilter];
-//console.log(budgetCategoryAmounts)
   return (
     <div className="space-y-6">
-      
-      {/* --- TIMELINE SELECTOR SUB-HEADER CARD --- */}
-      <div className="flex items-center justify-between rounded-sm border border-[#e2e8f0] bg-white px-6 py-4 shadow-xs">
-        <div>
-          <h2 className="text-sm font-semibold text-[#1c2434]">Analytics Scope</h2>
-          <p className="text-xs text-[#64748b]">Filter data layers application-wide</p>
-          <div className="h-80 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={budgetData.mainSales}
-                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="name" stroke="#64748b" tickLine={false} fontSize={12} />
-                <YAxis stroke="#64748b" tickLine={false} axisLine={false} fontSize={12} />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: "#1c2434", borderRadius: "4px", border: "none" }}
-                  labelStyle={{ color: "#fff", fontWeight: "bold" }}
-                />
-                <Legend iconType="circle" wrapperStyle={{ paddingTop: "15px", fontSize: "14px" }} />
-                <Bar dataKey="startBalance" name="Start Balance" fill="#3c50e0" maxBarSize={40} />
-                <Bar dataKey="endBalance" name="End Balance" fill="#80caee" maxBarSize={40} />
-                <Bar dataKey="difference" name="Difference" fill="#F46524" maxBarSize={40} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>   
+      {/* =========================================================
+          1. RESPONSIVE KPI SUMMARY ROW
+         ========================================================= */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 md:gap-6">
+        <div className="rounded-sm border border-[#e2e8f0] bg-white p-5 shadow-xs">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+            Start Balance
+          </span>
+          <p className="mt-2 text-2xl font-bold text-[#1c2434]">
+            {currencyFormatter.format(startBalance)}
+          </p>
+          <p className="mt-1 text-xs text-[#64748b]">Opening period balance</p>
+        </div>
+
+        <div className="rounded-sm border border-[#e2e8f0] bg-white p-5 shadow-xs">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+            Income (Actual)
+          </span>
+          <p className="mt-2 text-2xl font-bold text-emerald-600">
+            {currencyFormatter.format(incomeActual)}
+          </p>
+          <p className="mt-1 text-xs text-[#64748b]">
+            Planned: {currencyFormatter.format(incomePlanned)}
+          </p>
+        </div>
+
+        <div className="rounded-sm border border-[#e2e8f0] bg-white p-5 shadow-xs">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+            Expenses (Actual)
+          </span>
+          <p className="mt-2 text-2xl font-bold text-rose-600">
+            {currencyFormatter.format(expenseActual)}
+          </p>
+          <p className="mt-1 text-xs text-[#64748b]">
+            Planned: {currencyFormatter.format(expensePlanned)}
+          </p>
+        </div>
+
+        <div className="rounded-sm border border-[#e2e8f0] bg-white p-5 shadow-xs">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+            End Balance
+          </span>
+          <p className="mt-2 text-2xl font-bold text-[#3c50e0]">
+            {currencyFormatter.format(endBalance)}
+          </p>
+          <p
+            className={`mt-1 text-xs font-medium ${
+              netDifference >= 0 ? "text-emerald-600" : "text-rose-600"
+            }`}
+          >
+            {netDifference >= 0 ? "+" : ""}
+            {currencyFormatter.format(netDifference)} net change
+          </p>
+        </div>
       </div>
 
-      {/* MINE */}
+      {/* =========================================================
+          2. BALANCE OVERVIEW BAR CHART
+         ========================================================= */}
+      <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs">
+        <div className="mb-4">
+          <h2 className="text-base sm:text-lg font-bold text-[#1c2434]">
+            Balance Overview
+          </h2>
+          <p className="text-xs text-[#64748b]">
+            Start balance, end balance, and net difference
+          </p>
+        </div>
+        <div className="h-72 sm:h-80 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={budgetData}
+              margin={{ top: 10, right: 10, left: -15, bottom: 0 }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="#f1f5f9"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="name"
+                stroke="#64748b"
+                tickLine={false}
+                fontSize={12}
+              />
+              <YAxis
+                stroke="#64748b"
+                tickLine={false}
+                axisLine={false}
+                fontSize={12}
+              />
+              <Tooltip
+                formatter={(value) =>
+                    value != null ? currencyFormatter.format(Number(value)) : ""
+                }
+                contentStyle={{
+                  backgroundColor: "#1c2434",
+                  borderRadius: "4px",
+                  border: "none",
+                  color: "#fff",
+                }}
+                labelStyle={{ color: "#fff", fontWeight: "bold" }}
+              />
+              <Legend
+                iconType="circle"
+                wrapperStyle={{ paddingTop: "15px", fontSize: "13px" }}
+              />
+              <Bar
+                dataKey="startBalance"
+                name="Start Balance"
+                fill="#3c50e0"
+                maxBarSize={48}
+              />
+              <Bar
+                dataKey="endBalance"
+                name="End Balance"
+                fill="#80caee"
+                maxBarSize={48}
+              />
+              <Bar
+                dataKey="difference"
+                name="Difference"
+                fill="#F46524"
+                maxBarSize={48}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* =========================================================
+          3. INCOME & EXPENSE PIE CHARTS
+         ========================================================= */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        
-        {/* DONUT GRAPH */}
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
+        <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs lg:col-span-6">
           <h3 className="text-lg font-bold text-[#1c2434] mb-1">Income</h3>
           <p className="text-xs text-[#64748b] mb-4">Income by type</p>
-          
-          <div className="h-64 w-full flex items-center justify-center">
+
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={budgetDataIncome.income}
+                  data={budgetDataIncome}
                   cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={85}
+                  cy="45%"
+                  innerRadius={55}
+                  outerRadius={80}
                   paddingAngle={3}
                   dataKey="value"
                 >
-                  {budgetDataIncome.income.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  {budgetDataIncome.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
                   ))}
                 </Pie>
-                <Tooltip />
-                <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" />
+                <Tooltip
+                  formatter={(value) =>
+                        value != null ? currencyFormatter.format(Number(value)) : ""
+                    }
+                />
+                <Legend
+                  iconType="circle"
+                  layout="horizontal"
+                  align="center"
+                  verticalAlign="bottom"
+                  wrapperStyle={{ fontSize: "12px" }}
+                />
               </PieChart>
-              {/* <PieChart series={[{ budgetDataIncome, innerRadius: 80 }]} {...size}>
-      <PieCenterLabel>Center label</PieCenterLabel>
-    </PieChart> */}
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* STANDARD PIE GRAPH */}
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
+        <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs lg:col-span-6">
           <h3 className="text-lg font-bold text-[#1c2434] mb-1">Expense</h3>
-          <p className="text-xs text-[#64748b] mb-4">Expenses split by expense type</p>
-          
-          <div className="h-64 w-full flex items-center justify-center">
+          <p className="text-xs text-[#64748b] mb-4">
+            Expenses split by expense type
+          </p>
+
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={budgetDataExpenses.expenses}
+                  data={budgetDataExpenses}
                   cx="50%"
-                  cy="50%"
-                  outerRadius={85}
+                  cy="45%"
+                  outerRadius={80}
                   labelLine={false}
                   dataKey="value"
                 >
-                  {budgetDataExpenses.expenses.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  {budgetDataExpenses.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
                   ))}
                 </Pie>
-                <Tooltip />
-                <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
-          <h2>Recurring Expense</h2>
-          {/* <DataGrid rows={rowsRecurringExp} columns={columnsRecurringExp} /> */}
-          <BudgetCategoryGrid items={budgetCategoryAmounts} isRecurring={true} /> {/* Recurring Expenses */}
-        </div>
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
-          <h2>Daily Expense (Totals of everyday expenses)</h2>
-          {/* <DataGrid rows={rowsDailyExp} columns={columnsDailyExp} /> */}
-          <BudgetCategoryGrid items={budgetCategoryAmounts} isRecurring={false} /> {/* Daily Expenses */}
-        </div>
-      </div>
-
-      {/* <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-12">
-          <h2>Recurring Expense</h2>
-          <DataGrid rows={rowsRecurringExp} columns={columnsRecurringExp} />
-        </div>          
-      </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-6">
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-12">
-          <h2>Daily Expense</h2>
-          <DataGrid rows={rowsDailyExp} columns={columnsDailyExp} />
-        </div>          
-      </div> */}
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
-          <h2>Recurring Income</h2>
-          {/* <DataGrid rows={rowsRecurringInc} columns={columnsRecurringInc} /> */}
-          <BudgetCategoryGrid items={budgetRecurringIncome} isRecurring={true} /> {/* Recurring Income */}
-        </div>
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
-          <h2>Other Income (Leanne weddings, etc)</h2>
-          {/* <DataGrid rows={rowsOtherInc} columns={columnsOtherInc} /> */}
-          <BudgetCategoryGrid items={budgetRecurringIncome} isRecurring={false} /> {/* Other Income */}
-        </div>
-      </div>
-      
-      {/* <div className="grid grid-cols-1 gap-6 lg:grid-cols-6">
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-12">
-          <h2>Recurring Income</h2>
-          <DataGrid rows={rowsRecurringInc} columns={columnsRecurringInc} />
-        </div>          
-      </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-6">
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-12">
-          <h2>Other Income (Leanne weddings, etc)</h2>
-          <DataGrid rows={rowsOtherInc} columns={columnsOtherInc} />
-        </div>          
-      </div> */}
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* NEW TRANSACTIONS: Data Grid MUI */}
-        <AddTransactionDrawer
-                  budgetId={budget.budgetId}
-                  categoryOptions={categorySelectOptions}
+                <Tooltip
+                    formatter={(value) =>
+                        value != null ? currencyFormatter.format(Number(value)) : ""
+                    }
                 />
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-12">
-          <h2>Transactions</h2>
-          <DataGrid rows={transactions} columns={columnsTransactions} />
-        </div>          
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* STANDARD PIE GRAPH */}
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
-          <h3 className="text-lg font-bold text-[#1c2434] mb-1">Daily Expenses</h3>
-          <p className="text-xs text-[#64748b] mb-4">Daily Expenses</p>
-          
-          <div className="h-64 w-full flex items-center justify-center">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={budgetDataExpenses.expenses}
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={85}
-                  labelLine={false}
-                  dataKey="value"
-                >
-                  {budgetDataExpenses.expenses.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-      
-      {/* END MINE */}
-
-      {/* --- BAR GRAPH ROW --- */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-12">
-          <div className="mb-4">
-            <h3 className="text-xl font-bold text-[#1c2434]">Profit & Revenue</h3>
-            <p className="text-xs text-[#64748b]">Showing metrics relative to filters</p>
-          </div>
-          
-          <div className="h-80 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={activeData.mainSales}
-                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="name" stroke="#64748b" tickLine={false} fontSize={12} />
-                <YAxis stroke="#64748b" tickLine={false} axisLine={false} fontSize={12} />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: "#1c2434", borderRadius: "4px", border: "none" }}
-                  labelStyle={{ color: "#fff", fontWeight: "bold" }}
+                <Legend
+                  iconType="circle"
+                  layout="horizontal"
+                  align="center"
+                  verticalAlign="bottom"
+                  wrapperStyle={{ fontSize: "12px" }}
                 />
-                <Legend iconType="circle" wrapperStyle={{ paddingTop: "15px", fontSize: "14px" }} />
-                <Bar dataKey="revenue" name="Total Revenue" fill="#3c50e0" maxBarSize={40} />
-                <Bar dataKey="profit" name="Net Profit" fill="#80caee" maxBarSize={40} />
-              </BarChart>
+              </PieChart>
             </ResponsiveContainer>
           </div>
         </div>
       </div>
 
-      {/* --- DONUT & PIE GRID SPLIT ROW --- */}
+      {/* =========================================================
+          4. BUDGET CATEGORY GRIDS (EXPENSES & INCOME)
+         ========================================================= */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        
-        {/* DONUT GRAPH */}
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
-          <h3 className="text-lg font-bold text-[#1c2434] mb-1">Traffic Channels</h3>
-          <p className="text-xs text-[#64748b] mb-4">Device classification shares</p>
-          
-          <div className="h-64 w-full flex items-center justify-center">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={activeData.traffic}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={85}
-                  paddingAngle={3}
-                  dataKey="value"
-                >
-                  {activeData.traffic.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+        <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs lg:col-span-6">
+          <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434]">
+            Recurring Expense
+          </h2>
+          <BudgetCategoryGrid
+            items={budgetCategoryAmounts}
+            isRecurring={true}
+          />
         </div>
-
-        {/* STANDARD PIE GRAPH */}
-        <div className="col-span-1 rounded-sm border border-[#e2e8f0] bg-white p-6 shadow-xs lg:col-span-6">
-          <h3 className="text-lg font-bold text-[#1c2434] mb-1">Category Distribution</h3>
-          <p className="text-xs text-[#64748b] mb-4">Sales split by inventory type</p>
-          
-          <div className="h-64 w-full flex items-center justify-center">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={activeData.categories}
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={85}
-                  labelLine={false}
-                  dataKey="value"
-                >
-                  {activeData.categories.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+        <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs lg:col-span-6">
+          <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434]">
+            Daily Expense (Totals of everyday expenses)
+          </h2>
+          <BudgetCategoryGrid
+            items={budgetCategoryAmounts}
+            isRecurring={false}
+          />
         </div>
-
       </div>
 
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs lg:col-span-6">
+          <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434]">
+            Recurring Income
+          </h2>
+          <BudgetCategoryGrid
+            items={budgetRecurringIncome}
+            isRecurring={true}
+          />
+        </div>
+        <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs lg:col-span-6">
+          <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434]">
+            Other Income (Leanne weddings, etc)
+          </h2>
+          <BudgetCategoryGrid
+            items={budgetRecurringIncome}
+            isRecurring={false}
+          />
+        </div>
+      </div>
+
+      {/* =========================================================
+          5. TRANSACTIONS: CARDS ON MOBILE, MUI DATAGRID ON DESKTOP
+         ========================================================= */}
+      <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-[#1c2434]">Transactions</h2>
+            <p className="text-xs text-[#64748b]">
+              Recent activity for this budget period
+            </p>
+          </div>
+          <div className="w-full sm:w-auto">
+            <AddTransactionDrawer
+              budgetId={budget.budgetId}
+              categoryOptions={categorySelectOptions}
+            />
+          </div>
+        </div>
+
+        {isDesktop === null ? null : !isDesktop ? (
+          /* --- MOBILE VIEW: Stacked Cards with Pagination (< 768px) --- */
+          <div>
+            {transactions.length === 0 ? (
+              <p className="py-6 text-center text-sm text-[#64748b]">
+                No transactions recorded yet.
+              </p>
+            ) : (
+              <>
+                <div className="space-y-3">
+                  {paginatedMobileTransactions.map((tx: any, index: number) => (
+                    <div
+                      key={tx.id || tx.transactionId || index}
+                      className="rounded-md border border-[#e2e8f0] bg-slate-50/70 p-4"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-semibold text-[#1c2434] leading-snug">
+                          {tx.transactionDescription || "Untitled Transaction"}
+                        </span>
+                        <span className="shrink-0 font-bold text-[#1c2434]">
+                          {tx.amount != null
+                            ? currencyFormatter.format(tx.amount)
+                            : "$0.00"}
+                        </span>
+                      </div>
+
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748b]">
+                        <div className="flex items-center gap-2">
+                          <span className="rounded-full bg-[#3c50e0]/10 px-2.5 py-0.5 font-medium text-[#3c50e0]">
+                            {tx.categoryName || "Uncategorized"}
+                          </span>
+                          {tx.isRecurring && (
+                            <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-800">
+                              Recurring
+                            </span>
+                          )}
+                        </div>
+                        <span>
+                          {tx.transactionDate
+                            ? dateFormatter.format(new Date(tx.transactionDate))
+                            : ""}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {totalTxMobilePages > 1 && (
+                  <div className="mt-4 flex items-center justify-between border-t border-[#e2e8f0] pt-3 text-xs text-[#64748b]">
+                    <span>
+                      Page <strong>{txMobilePage + 1}</strong> of{" "}
+                      <strong>{totalTxMobilePages}</strong> ({transactions.length}{" "}
+                      items)
+                    </span>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTxMobilePage((p) => Math.max(0, p - 1))
+                        }
+                        disabled={txMobilePage === 0}
+                        className="rounded border border-[#e2e8f0] bg-white px-3 py-1.5 font-medium text-[#1c2434] hover:bg-slate-50 disabled:opacity-40"
+                      >
+                        Prev
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTxMobilePage((p) =>
+                            Math.min(totalTxMobilePages - 1, p + 1)
+                          )
+                        }
+                        disabled={txMobilePage >= totalTxMobilePages - 1}
+                        className="rounded border border-[#e2e8f0] bg-white px-3 py-1.5 font-medium text-[#1c2434] hover:bg-slate-50 disabled:opacity-40"
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        ) : (
+          /* --- DESKTOP VIEW: MUI DataGrid (>= 768px) --- */
+          <div className="w-full">
+            <DataGrid
+              rows={transactions}
+              columns={columnsTransactions}
+              initialState={{
+                pagination: { paginationModel: { pageSize: 10 } },
+              }}
+              pageSizeOptions={[5, 10, 25]}
+              disableRowSelectionOnClick
+              autoHeight
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
-

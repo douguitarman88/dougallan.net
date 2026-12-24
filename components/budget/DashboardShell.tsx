@@ -2,178 +2,165 @@
 
 import React, { useState } from "react";
 import SidebarNavLink from "./SidebarNavLink";
-//import Header from '../../app/(budget)/budget/header';
-//import SidebarAside from './sidebar';
+import { signOut } from '@/app/(login)/login/actions';
+import { ToastProvider } from "@/components/providers/toast-provider";
 
-export default function DashboardShell({ children }: { children: React.ReactNode }) {
-  // Desktop collapse state (fully open vs icon-only thin strip)
+interface DashboardShellProps {
+  children: React.ReactNode;
+  user: any;
+  firstName: string;
+  lastName: string;
+  firstInitial: string;
+  lastInitial: string;
+}
+
+const navItems = [
+  {
+    label: "Finance",
+    icon: "📊",
+    subItems: [
+      { label: "Budget", href: "/budget" },
+      { label: "Add Recurring Expense", href: "/budget/add-recurring-expense" },
+      { label: "Add New Budget", href: "/budget/add-budget" },
+      { label: "Analytics", href: "#" },
+      { label: "Marketing", href: "#" },
+    ],
+  },
+  { label: "Calendar", icon: "📅" },
+  { label: "Profile", icon: "👤" },
+  { label: "Settings", icon: "⚙️" },
+];
+
+export default function DashboardShell({
+  children,
+  user,
+  firstName,
+  lastName,
+  firstInitial,
+  lastInitial,
+}: DashboardShellProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  // Mobile overlay state
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
-    // <div className="flex h-screen w-screen overflow-hidden bg-[#f1f5f9] text-[#64748b] font-sans antialiased">
-      <>
-      {/* --- SIDEBAR OVERLAY FOR MOBILE --- */}
+    <div className="flex h-screen w-screen overflow-hidden bg-[#f1f5f9] text-[#64748b] font-sans antialiased">
+      {/* --- MOBILE OVERLAY --- */}
       {isMobileOpen && (
-        <div 
+        <div
           className="fixed inset-0 z-40 bg-black/50 transition-opacity lg:hidden"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
 
-      {/* --- SIDEBAR COMPONENT --- */}
+      {/* --- SIDEBAR --- */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-[#1c2434] text-[#dee4ee] transition-all duration-300 ease-in-out lg:static
-          ${isSidebarOpen ? "w-72.5" : "w-0 lg:w-22"} 
-          ${isMobileOpen ? "translate-x-0 w-72.5" : "-translate-x-full lg:translate-x-0"}`}
+          ${isSidebarOpen ? "w-72" : "w-72 lg:w-20"} 
+          ${isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
         {/* Sidebar Header */}
-        <div className="flex h-20 items-center justify-between px-6 py-5.5">
+        <div className="flex h-20 items-center justify-between px-6 py-5">
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-lg bg-[#3c50e0] flex items-center justify-center font-bold text-white text-lg">T</div>
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#3c50e0] font-bold text-white text-lg">
+              T
+            </div>
             {(isSidebarOpen || isMobileOpen) && (
-              <span className="text-2xl font-semibold text-white tracking-wide">TailAdmin</span>
+              <span className="text-2xl font-semibold text-white tracking-wide">
+                TailAdmin
+              </span>
             )}
           </div>
-          {/* Mobile close button */}
-          <button className="lg:hidden text-slate-400 hover:text-white" onClick={() => setIsMobileOpen(false)}>
+          {/* Mobile Close Button */}
+          <button
+            className="lg:hidden text-slate-400 hover:text-white text-xl"
+            onClick={() => setIsMobileOpen(false)}
+            aria-label="Close sidebar"
+          >
             ✕
           </button>
         </div>
 
-        {/* Sidebar Navigation Links */}
-        <nav className="flex-1 overflow-y-auto px-4 py-4 scrollbar-thin">
-  <div className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#8a99ad] px-2">
-    {(isSidebarOpen || isMobileOpen) ? "MENU" : "•••"}
-  </div>
-  <ul className="space-y-1.5">
-    
-    {/* Map over data structure supplying nested items values optional array parameter */}
-    {[
-      { 
-        label: "Dashboard", 
-        icon: "📊", 
-        subItems: [
-          { label: "eCommerce", href: "/dashboard" },
-          { label: "Analytics", href: "#" },
-          { label: "Marketing", href: "#" },
-        ] 
-      },
-      { 
-        label: "AI Assistant", 
-        icon: "🤖",
-        subItems: [
-          { label: "Text Generator", href: "#" },
-          { label: "Image Generator", href: "#" },
-        ]
-      },
-      { label: "Calendar", icon: "📅" },
-      { label: "Profile", icon: "👤" },
-      { label: "Settings", icon: "⚙️" },
-    ].map((item, index) => (
-      <SidebarNavLink
-        key={index}
-        label={item.label}
-        icon={item.icon}
-        isSidebarOpen={isSidebarOpen}
-        isMobileOpen={isMobileOpen}
-        subItems={item.subItems}
-      />
-    ))}
-    
-  </ul>
-</nav>
-
-        {/* <nav className="flex-1 overflow-y-auto px-4 py-4 scrollbar-thin">
+        {/* Navigation Links */}
+        <nav className="flex-1 overflow-y-auto px-4 py-4">
           <div className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#8a99ad] px-2">
-            {(isSidebarOpen || isMobileOpen) ? "MENU" : "•••"}
+            {isSidebarOpen || isMobileOpen ? "MENU" : "•••"}
           </div>
           <ul className="space-y-1.5">
-            {[
-              { label: "Dashboard", icon: "📊", active: true },
-              { label: "Calendar", icon: "📅" },
-              { label: "Profile", icon: "👤" },
-              { label: "Forms", icon: "📋" },
-              { label: "Tables", icon: "grid_view" },
-              { label: "Settings", icon: "⚙️" },
-            ].map((item, index) => (
-              <li key={index}>
-                <a
-                  href="#"
-                  className={`flex items-center gap-2.5 rounded-sm px-4 py-3 font-medium transition-colors hover:bg-[#333a48] hover:text-white
-                    ${item.active ? "bg-[#333a48] text-white" : "text-[#a6b5cc]"}
-                    ${!isSidebarOpen && !isMobileOpen ? "justify-center" : ""}`}
-                >
-                  <span className="text-lg">{item.icon}</span>
-                  {(isSidebarOpen || isMobileOpen) && <span>{item.label}</span>}
-                </a>
-              </li>
+            {navItems.map((item, index) => (
+              <SidebarNavLink
+                key={index}
+                label={item.label}
+                icon={item.icon}
+                isSidebarOpen={isSidebarOpen}
+                isMobileOpen={isMobileOpen}
+                subItems={item.subItems}
+                onLinkClick={() => setIsMobileOpen(false)}
+              />
             ))}
           </ul>
-        </nav> */}
+        </nav>
       </aside>
 
       {/* --- MAIN CONTENT WRAPPER --- */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        
-        {/* --- TOP HEADER NAVIGATION --- */}
-        {/* <Header /> */}
+        {/* Top Header */}
         <header className="flex h-20 w-full items-center justify-between border-b border-[#e2e8f0] bg-white px-4 shadow-sm md:px-6 lg:px-8">
           <div className="flex items-center gap-4">
-            {/* Mobile Sidebar Hamburger Toggle */}
+            {/* Mobile Hamburger Toggle */}
             <button
               onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="rounded-sm border border-[#e2e8f0] bg-white p-1.5 shadow-sm hover:bg-slate-50 lg:hidden text-black"
+              className="rounded-sm border border-[#e2e8f0] bg-white p-2 shadow-sm hover:bg-slate-50 lg:hidden text-black"
+              aria-label="Open mobile menu"
             >
               ☰
             </button>
 
-            {/* Desktop Sidebar Collapse Toggle */}
+            {/* Desktop Collapse Toggle */}
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="hidden rounded-sm border border-[#e2e8f0] bg-white p-1.5 shadow-sm hover:bg-slate-50 lg:block text-black"
+              className="hidden rounded-sm border border-[#e2e8f0] bg-white p-2 shadow-sm hover:bg-slate-50 lg:block text-black"
+              aria-label="Toggle desktop sidebar"
             >
               ☰
             </button>
-
-            {/* Search Bar */}
-            <div className="hidden sm:block">
-              <input
-                type="text"
-                placeholder="Type to search..."
-                className="w-64 bg-transparent pl-4 text-black focus:outline-hidden"
-              />
-            </div>
           </div>
 
-          {/* Top Header Controls (User/Notification block) */}
-          <div className="flex items-center gap-4 text-[#1c2434]">
-            <div className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#e2e8f0] bg-[#eff4fb] hover:text-[#3c50e0] cursor-pointer">
-              🔔
+          {/* User Controls */}
+          <div className="flex items-center gap-3">
+            {/* Visible on mobile & desktop, adjusted spacing */}
+            <div className="text-right">
+              <span className="block text-xs sm:text-sm font-medium text-black">
+                <strong>
+                  {firstName}&nbsp;{lastName}
+                </strong>
+              </span>
+              {user && (
+                <form action={signOut}>
+                  <button
+                    type="submit"
+                    className="block w-full text-right text-xs sm:text-sm font-bold text-slate-600 hover:text-red-600 cursor-pointer"
+                  >
+                    Log Out
+                  </button>
+                </form>
+              )}
             </div>
-            <div className="flex items-center gap-3">
-              <div className="hidden text-right md:block">
-                <span className="block text-sm font-medium text-black">Musharof C.</span>
-                <span className="block text-xs font-medium text-[#64748b]">Admin</span>
-              </div>
-              <div className="h-11 w-11 rounded-full bg-slate-300 overflow-hidden">
-                <div className="w-full h-full flex items-center justify-center bg-[#3c50e0] text-white font-bold">MC</div>
+            <div className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full bg-slate-300 overflow-hidden">
+              <div className="w-full h-full flex items-center justify-center bg-[#3c50e0] text-white font-bold">
+                {firstInitial}
+                {lastInitial}
               </div>
             </div>
           </div>
         </header>
 
-        {/* --- MAIN CENTRAL WORKSPACE --- */}
+        {/* Main Workspace */}
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-10">
           <div className="mx-auto">
-            {/* max-w-270 */}
-            {children}
+            <ToastProvider>{children}</ToastProvider>
           </div>
         </main>
-
       </div>
-      </>
-    //</div>
+    </div>
   );
 }

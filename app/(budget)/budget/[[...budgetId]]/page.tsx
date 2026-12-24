@@ -87,7 +87,7 @@ export default async function BudgetPage({ params }: IBudgetPageProps) {
 
   return (
     <main className="flex-1 overflow-y-auto">
-     <div className="p-10 lg:p-0 space-y-12">
+     <div className="p-3 lg:p-0 space-y-12">
         <div className="flex items-end justify-between border-b border-slate-200 pb-12">
            <div>
               <span className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.4em]">Integrated Layout</span>
@@ -100,50 +100,8 @@ export default async function BudgetPage({ params }: IBudgetPageProps) {
                 <BudgetSelect budgetId={budgetId} options={budgetSelectOptions} />
                 {/* <CategorySelect options={categorySelectOptions} /> */}
               </div>
-
-      {/* <p>Logged in as: <strong>{user.email}</strong></p> */}
-
-      {/* 1. Only show the logout button if a user session actually exists */}
-        {/* {user && (
-          <form action={signOut}>
-            <button 
-              type="submit" 
-              style={{
-                padding: '0.5rem 1rem',
-                backgroundColor: '#ef4444',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-                cursor: 'pointer',
-                fontWeight: 'bold'
-              }}
-            >
-              Log Out
-            </button>
-          </form>
-        )} */}
            </div>
         </div>
-
-        {/* <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-           <div className="h-[40rem] bg-white rounded-[4rem] border border-slate-200 shadow-sm p-12">
-              <div className="h-full w-full bg-slate-50/50 rounded-[3rem] border border-dashed border-slate-200"></div>
-           </div>
-           <div className="space-y-12">
-              <div className="h-72 bg-white rounded-[3rem] border border-slate-200 shadow-sm p-10"></div>
-              <div className="h-72 bg-white rounded-[3rem] border border-slate-200 shadow-sm p-10"></div>
-           </div>
-        </div> */}
-
-        {/* TESTING FORM */}
-        {/* <AddTransactionForm
-          budgetId={budgetId}
-          categoryOptions={categorySelectOptions}
-        /> */}
-        {/* <AddTransactionDrawer
-          budgetId={budgetId}
-          categoryOptions={categorySelectOptions}
-        /> */}
 
         {/* --- INJECT THE RECHARTS LAYOUT INTERACTIVITY HERE --- */}
         {budget && (
@@ -158,29 +116,5 @@ export default async function BudgetPage({ params }: IBudgetPageProps) {
         )}
      </div>
   </main>
-    // <main style={{ padding: '2rem' }}>
-      // <h1>Welcome to your Budget</h1>
-      // <p>Logged in as: <strong>{user.email}</strong></p>
-
-      // {/* 1. Only show the logout button if a user session actually exists */}
-      //   {user && (
-      //     <form action={signOut}>
-      //       <button 
-      //         type="submit" 
-      //         style={{
-      //           padding: '0.5rem 1rem',
-      //           backgroundColor: '#ef4444',
-      //           color: 'white',
-      //           border: 'none',
-      //           borderRadius: '4px',
-      //           cursor: 'pointer',
-      //           fontWeight: 'bold'
-      //         }}
-      //       >
-      //         Log Out
-      //       </button>
-      //     </form>
-      //   )}
-    // </main>
   )
 }

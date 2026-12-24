@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { signOut } from '../../(login)/login/actions' //'../login/actions'
-
+// MAYBE DEPRECATED
 export default async function Header() {
 
 const supabase = await createClient()
@@ -67,7 +67,7 @@ const supabase = await createClient()
                 fontWeight: 'bold'
               }}
             >
-              Log Out
+              Log Outsssss
             </button>
           </form>
         )}
