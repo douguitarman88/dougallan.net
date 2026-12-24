@@ -122,7 +122,7 @@ for (const bca of budgetCategoryAmounts) {
 
   if (bca.isRecurring === true) {
     rowsRecurringExp.push({
-      id: bca.categoryId,
+      recurringExpenseId: bca.categoryId,
       categoryName: bca.categoryName,
       plannedAmount: bca.plannedAmount,
       actualAmount: bca.actualAmount
@@ -143,7 +143,7 @@ for (const bca of budgetCategoryAmounts) {
 
   if (bca.isRecurring === false) {
     rowsDailyExp.push({
-      id: bca.categoryId,
+      recurringExpenseId: bca.categoryId, // this needs to be fixed
       categoryName: bca.categoryName,
       plannedAmount: bca.plannedAmount,
       actualAmount: bca.actualAmount

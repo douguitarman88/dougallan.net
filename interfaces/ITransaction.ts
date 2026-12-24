@@ -1,11 +1,11 @@
 export type TransactionRow = {
   id: number,
-  transactionid: number,
-  transactiondescription: string,
+  transaction_id: number,
+  transaction_description: string,
   categoryname: string,
   amount: number,
-  isrecurring: boolean,
-  transactiondate: string
+  is_recurring: boolean,
+  transaction_date: string
 }
 
 export interface Transaction {

@@ -11,7 +11,10 @@ export async function getBudgetTransactions(budgetId: number) {
 
     let transactions: Transaction[] = [];
 
-    if (error) throw error;
+    if (error) {
+        console.error('FULL SUPABASE ERROR:', JSON.stringify(error, null, 2));
+        throw error;
+    }
     
     transactions = (transactionsData ?? []).map(mapTransaction);
 

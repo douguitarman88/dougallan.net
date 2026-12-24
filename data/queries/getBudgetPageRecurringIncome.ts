@@ -11,7 +11,10 @@ export async function getBudgetPageRecurringIncome(budgetId: number) {
 
     let budgetRecurringIncome: BudgetRecurringIncome[] = [];
 
-    if (error) throw error;
+    if (error) {
+        console.error('FULL SUPABASE ERROR:', JSON.stringify(error, null, 2));
+        throw error;
+    }
     
     budgetRecurringIncome = (budgetRecurringIncomeData ?? []).map(mapBudgetRecurringIncome);
     

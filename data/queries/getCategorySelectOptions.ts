@@ -9,7 +9,10 @@ export async function getCategorySelectOptions() {
 
     let categorySelectOptions: CategorySelectOption[] = [];
 
-    if (error) throw error;
+    if (error) {
+        console.error('FULL SUPABASE ERROR:', JSON.stringify(error, null, 2));
+        throw error;
+    }
     
     categorySelectOptions = (data ?? []).map(mapCategorySelectOption);
 

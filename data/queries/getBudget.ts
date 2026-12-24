@@ -11,7 +11,10 @@ export async function getBudget(budgetId: number) {
 
     let budget: Budget | null = null;
 
-    if (error) throw error;
+    if (error) {
+        console.error('FULL SUPABASE ERROR:', JSON.stringify(error, null, 2));
+        throw error;
+    }
     
     budget = budgetData?.[0] ? mapBudget(budgetData[0]) : null
 
