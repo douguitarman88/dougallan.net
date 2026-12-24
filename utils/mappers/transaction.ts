@@ -5,7 +5,7 @@ export function mapTransaction(row: TransactionRow): Transaction {
     id: row.transaction_id,
     transactionId: row.transaction_id,
     transactionDescription: row.transaction_description,
-    categoryName: row.categoryname,
+    categoryName: row.category_name,
     amount: row.amount,
     isRecurring: row.is_recurring,
     transactionDate: row.transaction_date,

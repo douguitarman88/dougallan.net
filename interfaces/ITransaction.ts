@@ -2,7 +2,7 @@ export type TransactionRow = {
   id: number,
   transaction_id: number,
   transaction_description: string,
-  categoryname: string,
+  category_name: string,
   amount: number,
   is_recurring: boolean,
   transaction_date: string
