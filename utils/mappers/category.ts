@@ -2,7 +2,7 @@ import type { CategorySelectOption, CategorySelectOptionRow } from '@/interfaces
 
 export function mapCategorySelectOption(row: CategorySelectOptionRow): CategorySelectOption {
   return {
-    categoryId: row.categoryid,
-    categoryName: row.categoryname
+    categoryId: row.category_id,
+    categoryName: row.category_name
   };
 }
