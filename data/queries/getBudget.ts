@@ -5,8 +5,8 @@ import { mapBudget } from '@/utils/mappers/budget';
 export async function getBudget(budgetId: number) {
 
     const supabase = await createClient();
-    const { data: budgetData, error } = await supabase.rpc('getbudgetpage_budget', {
-        p_budgetid: budgetId,
+    const { data: budgetData, error } = await supabase.rpc('get_budget_page_budget', {
+        p_budget_id: budgetId,
     });
 
     let budget: Budget | null = null;

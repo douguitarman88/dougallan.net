@@ -55,13 +55,13 @@ export async function CreateRecurringExpenseAction(
   //   amount,
   //   transactiondate,
   // });
-  const { data, error } = await supabase.rpc("insertrecurringexpense", {
-    p_categoryid: categoryId,
+  const { data, error } = await supabase.rpc("insert_recurring_expense", {
+    p_category_id: categoryId,
     //p_transactiondescription: description,
     p_amount: amount,
-    p_isautopayment: isAutoPayment,
-    p_dayofmonth: isAutoPayment ? dayOfMonth : null,
-    p_createdby: user.id,
+    p_is_auto_payment: isAutoPayment,
+    p_day_of_month: isAutoPayment ? dayOfMonth : null,
+    p_created_by: user.id,
   });
   
   if (error) {

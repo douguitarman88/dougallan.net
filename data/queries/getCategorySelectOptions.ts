@@ -5,7 +5,7 @@ import { mapCategorySelectOption } from '@/utils/mappers/category';
 export async function getCategorySelectOptions() {
 
     const supabase = await createClient();
-    const { data: data, error } = await supabase.rpc('getcategories');
+    const { data: data, error } = await supabase.rpc('get_categories');
 
     let categorySelectOptions: CategorySelectOption[] = [];
 

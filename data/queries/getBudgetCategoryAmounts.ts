@@ -5,8 +5,8 @@ import { mapBudgetCategoryAmount } from '@/utils/mappers/budgetCategoryAmount';
 export async function getBudgetCategoryAmounts(budgetId: number) {
 
     const supabase = await createClient();
-    const { data: budgetCategoryAmountsData, error } = await supabase.rpc('getbudgetpage_budgetcatamounts', {
-        p_budgetid: budgetId,
+    const { data: budgetCategoryAmountsData, error } = await supabase.rpc('get_budget_page_category_amounts', {
+        p_budget_id: budgetId,
     });
 
     let budgetCategoryAmounts: BudgetCategoryAmount[] = [];

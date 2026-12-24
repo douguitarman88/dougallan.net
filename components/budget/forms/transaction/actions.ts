@@ -41,13 +41,13 @@ export async function createTransactionAction(
   //   amount,
   //   transactiondate,
   // });
-  const { data, error } = await supabase.rpc("addtransaction", {
-    p_budgetid: budgetId,
-    p_categoryid: categoryId,
-    p_transactiondescription: transactiondescription,
+  const { data, error } = await supabase.rpc("insert_transaction", {
+    p_budget_id: budgetId,
+    p_category_id: categoryId,
+    p_transaction_description: transactiondescription,
     p_amount: amount,
-    p_transactiondate: transactiondate,
-    p_createdby: user.id,
+    p_transaction_date: transactiondate,
+    p_created_by: user.id,
   });
   
   if (error) {

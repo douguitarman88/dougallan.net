@@ -43,11 +43,11 @@ export async function CreateBudgetAction(
   //   amount,
   //   transactiondate,
   // });
-  const { data, error } = await supabase.rpc("insertbudgetnew", {
-    p_budgetname: budgetName,
-    p_budgetmonthyear: budgetMonthYear,
-    p_startbalance: startBalance,
-    p_createdby: user.id,
+  const { data, error } = await supabase.rpc("insert_budget_new", {
+    p_budget_name: budgetName,
+    p_budget_month_year: budgetMonthYear,
+    p_start_balance: startBalance,
+    p_created_by: user.id,
   });
   
   if (error) {

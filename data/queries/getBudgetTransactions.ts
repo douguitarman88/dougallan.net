@@ -5,8 +5,8 @@ import { mapTransaction } from '@/utils/mappers/transaction';
 export async function getBudgetTransactions(budgetId: number) {
 
     const supabase = await createClient();
-    const { data: transactionsData, error } = await supabase.rpc('getbudgetpage_transactions', {
-        p_budgetid: budgetId,
+    const { data: transactionsData, error } = await supabase.rpc('get_budget_page_transactions', {
+        p_budget_id: budgetId,
     });
 
     let transactions: Transaction[] = [];

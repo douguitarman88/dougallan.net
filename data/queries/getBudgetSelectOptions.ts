@@ -5,7 +5,7 @@ import { mapBudgetSelectOption } from '@/utils/mappers/budgetSelectOption';
 export async function getBudgetSelectOptions() {
 
     const supabase = await createClient();
-    const { data: data, error } = await supabase.rpc('getbudgets');
+    const { data: data, error } = await supabase.rpc('get_budgets');
 
     let budgetSelectOptions: BudgetSelectOption[] = [];
 
