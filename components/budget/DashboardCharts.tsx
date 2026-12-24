@@ -241,7 +241,7 @@ const budgetDataIncome = {
 
   // Bind active dynamic data based on current state hook
   const activeData = datasets[timeFilter];
-console.log(budgetCategoryAmounts)
+//console.log(budgetCategoryAmounts)
   return (
     <div className="space-y-6">
       
