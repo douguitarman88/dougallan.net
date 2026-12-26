@@ -103,9 +103,9 @@ export default function DashboardCharts({
   ];
 
   const budgetDataExpenses = [
-    { name: "Expense Planned", value: expensePlanned },
-    { name: "Expense Actual", value: expenseActual },
-    { name: "Expense One Time", value: expenseOneTime },
+    { name: "Recurring Expenses", value: expensePlanned },
+    { name: "Actual Expenses", value: expenseActual },
+    { name: "Daily Expenses", value: expenseOneTime },
   ];
 
   const budgetDataIncome = [
@@ -376,18 +376,30 @@ export default function DashboardCharts({
          ========================================================= */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs lg:col-span-6">
-          <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434]">
+          {/* <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434] bg-red-200 p-2 rounded">
             Recurring Expense
-          </h2>
+          </h2> */}
+          <div className="bg-red-200 mb-4 p-2 rounded">
+            <h2 className="text-lg font-bold text-[#1c2434]">Recurring Expense</h2>
+            <p className="text-xs text-[#64748b]">
+              Recent activity for this budget period
+            </p>
+          </div>
           <BudgetCategoryGrid
             items={budgetCategoryAmounts}
             isRecurring={true}
           />
         </div>
         <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs lg:col-span-6">
-          <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434]">
+          {/* <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434] bg-red-200 p-2 rounded">
             Daily Expense (Totals of everyday expenses)
-          </h2>
+          </h2> */}
+          <div className="bg-red-200 mb-4 p-2 rounded">
+            <h2 className="text-lg font-bold text-[#1c2434]">Daily Expense</h2>
+            <p className="text-xs text-[#64748b]">
+              Totals of everyday expenses
+            </p>
+          </div>
           <BudgetCategoryGrid
             items={budgetCategoryAmounts}
             isRecurring={false}
@@ -397,18 +409,30 @@ export default function DashboardCharts({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs lg:col-span-6">
-          <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434]">
+          {/* <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434] bg-blue-200 p-2 rounded">
             Recurring Income
-          </h2>
+          </h2> */}
+          <div className="bg-blue-200 mb-4 p-2 rounded">
+            <h2 className="text-lg font-bold text-[#1c2434]">Recurring Income</h2>
+            <p className="text-xs text-[#64748b]">
+              Pay Checks, etc.
+            </p>
+          </div>
           <BudgetCategoryGrid
             items={budgetRecurringIncome}
             isRecurring={true}
           />
         </div>
         <div className="rounded-sm border border-[#e2e8f0] bg-white p-4 sm:p-6 shadow-xs lg:col-span-6">
-          <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434]">
+          {/* <h2 className="mb-3 text-base sm:text-lg font-bold text-[#1c2434] bg-blue-200 p-2 rounded">
             Other Income (Leanne weddings, etc)
-          </h2>
+          </h2> */}
+          <div className="bg-blue-200 mb-4 p-2 rounded">
+            <h2 className="text-lg font-bold text-[#1c2434]">Other Income</h2>
+            <p className="text-xs text-[#64748b]">
+              Leanne weddings, gigs, etc
+            </p>
+          </div>
           <BudgetCategoryGrid
             items={budgetRecurringIncome}
             isRecurring={false}

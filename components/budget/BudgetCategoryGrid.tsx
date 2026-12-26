@@ -130,7 +130,7 @@ export default function BudgetCategoryGrid({
                   <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        row.difference >= 0 ? "bg-[#3c50e0]" : "bg-rose-500"
+                        row.difference >= 0 ? "bg-[#3c50e0]" : "bg-rose-200"
                       }`}
                       style={{ width: `${percentUsed}%` }}
                     />
